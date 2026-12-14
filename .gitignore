@@ -1,0 +1,21 @@
+# Data: never commit the raw export (member_votes.csv is ~850 MB) or generated files
+data/
+*.csv
+*.csv.gz
+*.zip
+*.parquet
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
