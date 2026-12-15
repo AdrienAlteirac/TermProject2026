@@ -1,9 +1,12 @@
 # Data: never commit the raw export (member_votes.csv is ~850 MB) or generated files
-data/
+data/*
 *.csv
 *.csv.gz
 *.zip
 *.parquet
+# ...except our hand-made labels, which must be shared
+!data/manual/
+!data/manual/*.csv
 
 # Python
 .venv/

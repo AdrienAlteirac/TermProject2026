@@ -1,0 +1,87 @@
+# Tasks
+
+Owners: **A** = data pipeline, README, poster layout (critical path).
+**B** = Q1–Q3 analysis. **C** = direction labels, forecast, dashboard.
+
+| Role | Name |
+|---|---|
+| A | _to assign_ |
+| B | _to assign_ |
+| C | _to assign_ |
+| Group lead | _to assign_ |
+
+Each phase ends with a check: show the results, agree, then move on.
+"Done when" is what we show at the next morning meeting.
+
+## Tuesday 15 Dec: decisions and data
+
+- [ ] Assign A, B, C and the group lead (everyone)
+- [ ] Add `docs/PLAN.md` to the repo (A)
+- [ ] Pitch the problematic to the teacher (everyone)
+
+### Phase 1: setup and data (A) — critical path, nothing else can start without it
+
+- [ ] Repo structure from PLAN.md section 3, `.gitignore`, `requirements.txt`, `Makefile`
+- [ ] `src/download.py`: all tables into `data/raw/`, row count per table, `DOWNLOADED.txt`
+- [ ] Compare real columns with PLAN.md section 2.1, list every difference, update PLAN.md
+- [ ] `src/scope.py`: migration rule (PLAN.md 2.4) → `mig_votes`, `mig_member_votes`
+- [ ] Print: total migration votes, main votes, votes per term, votes per year
+- [ ] Hand-check the 30 matched titles least likely to be about migration (A + B)
+
+Done when: we know the real number of migration votes and the false positives are removed.
+
+### Phase 2: shared tables (A)
+
+- [ ] `src/positions.py`: `group_positions`, `country_positions`, `party_positions` with Agreement Index
+- [ ] `src/matrix.py`: `matrix_t9`, `matrix_t10` (MEP × vote, +1 / −1 / 0 / NaN)
+- [ ] `make data` rebuilds everything from an empty `data/` folder
+
+Done when: B and C can load every table with one line and nothing is computed twice.
+
+## Wednesday 16 Dec: analysis
+
+### Phase 3: notebooks Q1–Q3 (B)
+
+Each notebook ends with 1–2 key figures saved to `docs/poster/` (PNG, 300 dpi) and one sentence
+of conclusion.
+
+- [ ] `10_eda`: what is in the migration data (votes per year, per term, main vs amendments)
+- [ ] `20_group_vs_country`: defection types (Q1)
+- [ ] `30_blocs_pca`: PCA + k-means, k chosen by silhouette, one plot per term (Q2)
+- [ ] `40_time_events`: cohesion over time with event lines, before/after Feb 2022 in term 9 (Q3)
+
+### Phase 4: forecast (C)
+
+- [ ] Amendment votes from 2024 on, joined with `amendment_authors_votes` and `amendment_urls`
+- [ ] Create `data/manual/amendment_direction.csv` with an empty `direction` column
+- [ ] Fill in directions by hand (restrictive / protective / neutral), migration amendments only.
+  AI may suggest, a person checks every row. **Biggest manual task: start early.**
+- [ ] `50_forecast`: baseline vs decision tree (depth 3) vs logistic regression, time-based
+  split, accuracy + F1. Inputs never include vote counts or group positions.
+
+## Thursday 17 Dec: product and poster
+
+### Phase 5: dashboard (C)
+
+- [ ] `app/app.py`, four tabs: Overview (timeline + events), Group or country (Europe map +
+  group bars), MEP map (PCA, term selector), Forecast
+
+### Poster (A lead, everyone writes)
+
+- [ ] Update the poster mock-up to the new problematic (it still shows Bridge Finder)
+- [ ] Sections: question, dataset, process, Q1–Q4 figures, conclusion, limits, names
+- [ ] State the 2024 confound (new MEPs vs events) and the forecast assumptions
+- [ ] **14:00: figures frozen**
+- [ ] **Night, before Fri 08:00: poster uploaded**
+- [ ] README: a stranger can rerun everything from it
+
+## Friday 18 Dec: poster session (MS 105)
+
+- [ ] Rehearse the ~6 min speech with handovers (each person presents their part)
+- [ ] Each person can explain every step of their scripts
+
+## Open risks
+
+- Migration vote count unknown until phase 1 runs. Everything depends on it.
+- Direction labels take time; if they are not done by Thursday morning, Q4 shrinks to what is labelled.
+- `make` is not installed on Windows by default: keep plain `python` commands in the README.

@@ -1,21 +1,76 @@
-# Term Project 2026: How the European Parliament votes
+# Group or country? How MEPs vote on migration
 
-Data Science for Collective Decision Making, term project by Adrien, Hanane and Ali.
+M1 MIAGE 2IS term project (Data Science for Collective Decision Making), 14–18 December 2026.
+Team: Adrien, Hanane, Ali.
 
-We study roll-call votes of the European Parliament in **Term 10** (from 16 July 2024) on three topics,
-using the [HowTheyVote.eu](https://howtheyvote.eu) open data export:
+> **On migration, do Members of the European Parliament vote with their political group or with
+> their country, and do crises change that?**
 
-| Topic | OEIL subject codes |
-|---|---|
-| Climate and energy | 3.60, 3.70 |
-| Social policy | 4.10, 4.15, 1.20.02 |
-| Migration | 7.10 |
+| # | Sub-question | Method |
+|---|---|---|
+| Q1 | **Group or country?** When an MEP breaks from their group, do they follow their national party or their country? | Defection types per vote |
+| Q2 | **Which camps form?** Do MEPs cluster by group or by geography? | MEP × vote matrix → PCA → k-means (k chosen by silhouette) |
+| Q3 | **Do events change it?** Ukraine (Feb 2022), Asylum Pact (Apr 2024), 2024 election | Cohesion over time; before/after Feb 2022 inside term 9 |
+| Q4 | **Forecast:** which groups back a migration amendment, and does it pass? | Baseline vs decision tree vs logistic regression, time-based split |
 
-Plan: data analysis, then a simple dashboard (Streamlit), then a poster.
+Product: a pipeline anyone can rerun, four analysis notebooks, a forecast notebook, and a Streamlit
+dashboard (Overview, Group or country, MEP map, Forecast). The poster is the main deliverable.
 
-## Setup (Windows, VS Code)
+The full spec is [`docs/PLAN.md`](docs/PLAN.md) (data model, shared definitions, roles).
+The task list with owners and deadlines is [`docs/TASKS.md`](docs/TASKS.md).
 
-You need [Git](https://git-scm.com/download/win) and [Python 3.14](https://www.python.org/downloads/) (64-bit).
+## Status
+
+| Phase | What | Owner | Status |
+|---|---|---|---|
+| 1 | Setup, download, migration scope | A | not started |
+| 2 | Shared tables (positions, matrices) | A | not started |
+| 3 | Notebooks Q1–Q3 | B | not started |
+| 4 | Direction labels + forecast (Q4) | C | not started |
+| 5 | Streamlit dashboard | C | not started |
+
+No result in this repo is final until it comes out of the scripts below. We do not quote numbers
+that were not computed from the data.
+
+## Data
+
+Source: [HowTheyVote.eu open data](https://github.com/HowTheyVote/data/releases/latest), one
+`.csv.gz` file per table (19 tables in the release of 2026-12-12). The authors call the format
+experimental, so we check the real columns against `docs/PLAN.md` after each download.
+
+The two tables that matter most:
+
+- `votes`: one row per roll-call vote (date, title, result, counts, `is_main`).
+- `member_votes`: one row per MEP per vote, with the MEP's country, group and position **on that
+  day**. About 850 MB uncompressed: never load it whole if you only need migration votes.
+
+Topic tags (`oeil_subject_votes`, `eurovoc_concept_votes`, `responsible_committee_votes`) are used to
+select migration votes. Amendment authors and amendment links exist **only from 2024 onward**.
+
+`data/raw/` is never committed. `data/raw/DOWNLOADED.txt` records the download date.
+
+## Rules everyone follows
+
+These are the shared definitions; the exact formulas are in `docs/PLAN.md` section 2.4.
+
+- **Vote coding:** FOR = +1, AGAINST = −1, ABSTENTION = 0, DID_NOT_VOTE = **NaN**.
+  Absent is not abstention. Never fill it with 0.
+- **Two terms, never mixed:** term 9 runs until 2024-07-15, term 10 starts 2024-07-16. Different
+  MEPs and different groups, so matrices and PCA are built per term.
+- **Cohesion:** Agreement Index per group, country and national party.
+- **Migration scope:** one rule, in `src/scope.py`, used by every notebook. Nobody filters
+  migration votes their own way.
+- **Forecast inputs:** never vote counts or group positions. They are the answer.
+- **Amendment direction labels** (restrictive / protective / neutral) are filled in by hand in
+  `data/manual/amendment_direction.csv`. Never generated and left unchecked.
+- **Known confound:** a change around 2024 may come from new MEPs, not from events. The cleanest
+  event test is inside term 9 (before/after Feb 2022).
+
+## Setup
+
+You need Git and Python 3.14 (64-bit).
+
+Windows (PowerShell):
 
 ```powershell
 git clone https://github.com/<owner>/TermProject2026.git
@@ -25,48 +80,55 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Open the folder in VS Code. It picks up `.venv` automatically (see `.vscode/settings.json`).
-If it does not, press `Ctrl+Shift+P`, run **Python: Select Interpreter** and choose `.venv`.
+Linux / macOS:
 
-If PowerShell refuses to activate the venv, run this once:
-
-```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```bash
+python3.14 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
-## Data
+VS Code picks up `.venv` automatically (`.vscode/settings.json`). If not: `Ctrl+Shift+P` →
+**Python: Select Interpreter** → `.venv`. If PowerShell refuses to activate the venv, run
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 
-The data is **not** in git (`member_votes.csv` alone is about 850 MB).
+## Run everything
 
-1. Download `export.zip` from the [latest HowTheyVote release](https://github.com/HowTheyVote/data/releases/latest).
-2. Unzip the CSV files into `data/raw/` (so you have `data/raw/votes.csv`, `data/raw/member_votes.csv`, ...).
-3. Run the preprocessing:
+Available after phase 1. Each step is one command and rebuilds its outputs from scratch.
 
-```powershell
-.\.venv\Scripts\python.exe preprocessing.py
-```
+| Step | Command | Output |
+|---|---|---|
+| Download + build all tables | `make data` | `data/raw/`, `data/processed/` |
+| Run the notebooks | `make analysis` | figures in `docs/poster/` |
+| Start the dashboard | `make app` | Streamlit on http://localhost:8501 |
 
-It writes clean Parquet files to `data/processed/`:
+`make` is not installed on Windows by default. Each `make` target is also listed as a plain
+`python ...` command here once the scripts exist.
 
-- `member_votes_term10_topics.parquet`: one row per MEP per selected vote, with group, country,
-  topic and a numeric `vote_value` (FOR = 1, AGAINST = -1, ABSTENTION = 0, DID_NOT_VOTE = empty)
-- `votes_term10_topics.parquet`: one row per selected vote, with counts, margin, amendment authors
-  and the groups required for a majority
-- `members`, `groups`, `countries`, `group_memberships`, `national_parties`: reference tables
+`preprocessing.py` is the first draft from Monday (term 10, three topics). It is replaced by the
+`src/` scripts in phase 1.
 
-The big `member_votes.csv` is filtered with DuckDB directly on disk, so it never has to fit in memory.
-
-## Repository layout
+## Repository layout (target, see `docs/PLAN.md` section 3)
 
 ```
-preprocessing.py     load, filter, join, clean, save
-requirements.txt     pinned packages (tested on Windows, Python 3.14)
-data/raw/            HowTheyVote CSVs (ignored by git)
-data/processed/      Parquet output (ignored by git)
+docs/PLAN.md          the spec
+docs/TASKS.md         who does what, by when
+docs/poster/          poster figures (PNG, 300 dpi)
+src/                  download.py, scope.py, positions.py, matrix.py
+notebooks/            10_eda, 20_group_vs_country, 30_blocs_pca, 40_time_events, 50_forecast
+app/app.py            Streamlit dashboard
+data/raw/             HowTheyVote CSVs (not in git)
+data/processed/       built tables (not in git)
+data/manual/          hand-made labels (in git)
 ```
+
+## Deadlines
+
+- **Thu 17 Dec, 14:00:** figures frozen.
+- **Thu 17 Dec, night (before Fri 08:00):** poster uploaded.
+- **Fri 18 Dec:** poster session, room MS 105. About 6 minutes of speech shared by all three, then
+  questions. No slides. The poster must stand on its own.
 
 ## Working together
 
-- Pull before you start: `git pull`
-- Work on a branch for bigger changes: `git switch -c my-feature`
-- Never commit data files; `.gitignore` already blocks them.
+- `git pull` before you start. Small commits with clear messages.
+- Never commit data files. `.gitignore` blocks them (except `data/manual/`).
+- Every figure on the poster must come from a script or notebook in this repo.
