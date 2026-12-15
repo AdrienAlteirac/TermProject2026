@@ -357,5 +357,8 @@ const body = k.plateHtml({
 });
 
 const file = theme === "light" ? "vote-sorter-light.html" : "vote-sorter.html";
-writeFileSync(join(HERE, file), k.pageHtml({ title: "Group or country: the vote sorter", theme, body, script: kitScript() + live, width: 700 }));
+const SEARCH = "An interactive isometric drawing of a coin sorter that explains how European Parliament votes on migration are classified. Each coin is one MEP's vote; it drops into a tall column if it follows the MEP's political group, or into one of five cages by the kind of break. A knob switches between parliamentary terms 9 and 10, and two dials compare the cohesion of groups and countries.";
+const html = k.pageHtml({ title: "Group or country: the vote sorter", theme, body, script: kitScript() + live, width: 700 })
+  .replace("</title>", `</title><meta name="claude:search" content="${SEARCH}">`);
+writeFileSync(join(HERE, file), html);
 console.log("wrote", file);
