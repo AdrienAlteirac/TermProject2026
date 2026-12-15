@@ -1,0 +1,36 @@
+{
+  "scope": "OEIL-only migration votes (provisional)",
+  "release": "2026-12-12",
+  "terms": {
+    "9": {
+      "votes": 280,
+      "present_mep_votes": 180744,
+      "follow_group": 167877,
+      "defections": 12867,
+      "kinds": {
+        "party_and_country": 3575,
+        "party_only": 4969,
+        "country_only": 910,
+        "alone": 1558,
+        "no_party_peer": 1855
+      },
+      "group_ai": 0.848,
+      "country_ai": 0.721
+    },
+    "10": {
+      "votes": 88,
+      "present_mep_votes": 53337,
+      "follow_group": 49976,
+      "defections": 3361,
+      "kinds": {
+        "party_and_country": 840,
+        "party_only": 1279,
+        "country_only": 348,
+        "alone": 383,
+        "no_party_peer": 511
+      },
+      "group_ai": 0.863,
+      "country_ai": 0.576
+    }
+  }
+}
