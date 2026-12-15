@@ -16,17 +16,22 @@ Each phase ends with a check: show the results, agree, then move on.
 ## Tuesday 15 Dec: decisions and data
 
 - [ ] Assign A, B, C and the group lead (everyone)
-- [ ] Add `docs/PLAN.md` to the repo (A)
+- [x] Draft `docs/PLAN.md` from the real data
+- [ ] Approve or change every **[PROPOSED]** rule in PLAN.md (everyone, before phase 1 code):
+  migration scope (2.4 C), positions (D), defection types (F), events (G), PCA details,
+  forecast setup, direction label definitions
 - [ ] Pitch the problematic to the teacher (everyone)
 
 ### Phase 1: setup and data (A) — critical path, nothing else can start without it
 
 - [ ] Repo structure from PLAN.md section 3, `.gitignore`, `requirements.txt`, `Makefile`
+  (add `nbconvert` so `make analysis` can run the notebooks)
 - [ ] `src/download.py`: all tables into `data/raw/`, row count per table, `DOWNLOADED.txt`
 - [ ] Compare real columns with PLAN.md section 2.1, list every difference, update PLAN.md
 - [ ] `src/scope.py`: migration rule (PLAN.md 2.4) → `mig_votes`, `mig_member_votes`
 - [ ] Print: total migration votes, main votes, votes per term, votes per year
-- [ ] Hand-check the 30 matched titles least likely to be about migration (A + B)
+- [ ] Hand-check the 30 matched titles least likely to be about migration (A + B);
+  rejected ones go to `data/manual/scope_exclusions.csv`
 
 Done when: we know the real number of migration votes and the false positives are removed.
 

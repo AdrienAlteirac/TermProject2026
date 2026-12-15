@@ -17,6 +17,7 @@ Product: a pipeline anyone can rerun, four analysis notebooks, a forecast notebo
 dashboard (Overview, Group or country, MEP map, Forecast). The poster is the main deliverable.
 
 The full spec is [`docs/PLAN.md`](docs/PLAN.md) (data model, shared definitions, roles).
+Rules tagged **[PROPOSED]** there still need the team's approval.
 The task list with owners and deadlines is [`docs/TASKS.md`](docs/TASKS.md).
 
 ## Status
@@ -44,8 +45,9 @@ The two tables that matter most:
 - `member_votes`: one row per MEP per vote, with the MEP's country, group and position **on that
   day**. About 850 MB uncompressed: never load it whole if you only need migration votes.
 
-Topic tags (`oeil_subject_votes`, `eurovoc_concept_votes`, `responsible_committee_votes`) are used to
-select migration votes. Amendment authors and amendment links exist **only from 2024 onward**.
+Migration votes are selected from their OEIL subjects and EuroVoc concepts (rule in
+`docs/PLAN.md` 2.4 C). The vote `result`, amendment authors and amendment links exist
+**only from January 2024 onward**.
 
 `data/raw/` is never committed. `data/raw/DOWNLOADED.txt` records the download date.
 
@@ -112,12 +114,12 @@ Available after phase 1. Each step is one command and rebuilds its outputs from 
 docs/PLAN.md          the spec
 docs/TASKS.md         who does what, by when
 docs/poster/          poster figures (PNG, 300 dpi)
-src/                  download.py, scope.py, positions.py, matrix.py
+src/                  config.py, download.py, scope.py, positions.py, matrix.py, amendments.py
 notebooks/            10_eda, 20_group_vs_country, 30_blocs_pca, 40_time_events, 50_forecast
 app/app.py            Streamlit dashboard
 data/raw/             HowTheyVote CSVs (not in git)
 data/processed/       built tables (not in git)
-data/manual/          hand-made labels (in git)
+data/manual/          hand-made labels and scope exclusions (in git)
 ```
 
 ## Deadlines
