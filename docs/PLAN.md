@@ -55,7 +55,15 @@ Votes run from 2019-07-15 to 2026-11-26: 25,962 votes, of which 2,578 have `is_m
 | `amendment_urls` | vote_id, amendment_number, url | From 2024-01-16 only. Links to amendment PDFs. |
 | `groups_required_for_majority` | vote_id, group_codes | From 2024-01-16 only. `group_codes` like `EPP+GREEN_EFA`. Derived from the result: **never a forecast input**. |
 
-Phase 1 re-checks this table against every new download and lists any difference here.
+**Phase 1 check (15 Dec, `src/download.py`, release `2026-12-12`):** all 19 tables and all
+columns match this table, no difference. Rows per table: votes 25,962; member_votes 18,417,130;
+members 1,280; groups 11; countries 28; national_parties 530; national_party_memberships 1,875;
+group_memberships 1,923; oeil_subjects 379; oeil_subject_votes 49,045; eurovoc_concepts 2,625;
+eurovoc_concept_votes 163,212; committees 28; responsible_committee_votes 19,169; geo_areas 172;
+geo_area_votes 9,781; amendment_authors_votes 7,755; amendment_urls 4,038;
+groups_required_for_majority 29,304.
+Other facts found while building: some timestamps have fractions of a second (parse as ISO 8601);
+`amendment_number` holds numbers ("12", "13D", "1= 11=") but also "§" (vote on a paragraph).
 
 ### 2.2 Our tables
 
@@ -64,8 +72,8 @@ All written to `data/processed/` as Parquet, rebuilt by `make data` (phase 1–2
 
 | # | Table | One row per | Built by | Key columns |
 |---|---|---|---|---|
-| 1 | `mig_votes` | migration vote | `src/scope.py` | vote_id, timestamp, term, year, display_title, is_main, is_amendment, result, match_oeil, match_eurovoc, match_libe, match_title, scope_score |
-| 2 | `mig_member_votes` | MEP × migration vote | `src/scope.py` | vote_id, member_id, term, position, value, country_code, group_code, national_party_id |
+| 1 | `mig_votes` | migration vote | `src/scope.py` | vote_id, timestamp, term, year, display_title, procedure_reference, procedure_title, is_main, is_amendment, amendment_number, amendment_subject, result, count_* (EDA only), n_oeil, n_eurovoc, match_oeil, match_eurovoc, match_libe, match_title, scope_score |
+| 2 | `mig_member_votes` | MEP × migration vote | `src/scope.py` | vote_id, member_id, position, value, term, country_code, group_code, group_short_label, national_party_id, national_party_short_label |
 | 3 | `group_positions` | group × vote | `src/positions.py` | vote_id, group_code, n_for, n_against, n_abst, n_absent, n_present, position, ai |
 | 4 | `country_positions` | country × vote | `src/positions.py` | same, with country_code |
 | 5 | `party_positions` | national party × vote | `src/positions.py` | same, with national_party_id |
@@ -109,6 +117,10 @@ Term 9: votes before 2024-07-16. Term 10: votes from 2024-07-16. Derived from `v
 MEPs and groups differ between terms (ID existed in term 9; PFE and ESN in term 10), so matrices,
 PCA and clustering are always built **per term**.
 
+**B2. Amendment vote** [PROPOSED] — lives in `src/scope.py`
+`is_amendment` = not a main vote, and `amendment_number` contains a digit. A "§" alone is a vote
+on a paragraph of the text, not an amendment, so it is not counted.
+
 **C. Migration scope** [PROPOSED] — lives in `src/scope.py`
 
 A vote is a migration vote if **at least one** of these holds:
@@ -135,8 +147,23 @@ Two extra signals are recorded but **do not select** a vote on their own:
 migr, asyl, refug, border, return, frontex, visa; case-insensitive).
 
 `scope_score` = number of matched OEIL codes + matched EuroVoc concepts + match_libe + match_title.
-The 30 matched votes with the lowest score are printed for a hand check. Votes we reject by hand
-go into `data/manual/scope_exclusions.csv` (vote_id, reason), which `scope.py` applies last.
+The 30 matched **titles** with the lowest score are printed for a hand check (one title often
+has many amendment votes). Votes we reject by hand go into `data/manual/scope_exclusions.csv`
+(vote_id, reason), which `scope.py` applies last.
+
+**Phase 1 result with this rule (15 Dec): too broad, decision needed.**
+1,117 votes (146 titles). 749 of them are selected by EuroVoc alone, and the hand check shows
+these are mostly not about migration: the 2026 budget (126 votes), CSDP annual reports (65),
+the 2020 budget (36), reports on Türkiye (30), human-rights resolutions. 37 titles (503 votes)
+have only one signal. Every key vote (Asylum Pact 2024-04-10, safe third country, safe countries
+of origin, Return Regulation) is caught by OEIL. Options, with real counts:
+
+| Rule | Votes | Main | Amendment | Term 9 | Term 10 | Titles |
+|---|---|---|---|---|---|---|
+| current: OEIL or EuroVoc | 1,117 | 134 | 374 | 729 | 388 | 146 |
+| A: OEIL, or EuroVoc together with LIBE or a title word | 523 | 97 | 106 | 416 | 107 | 103 |
+| B: OEIL only | 368 | 77 | 62 | 280 | 88 | 86 |
+| C: any 2 of the 4 signals | 500 | 95 | 102 | 393 | 107 | 101 |
 
 **D. Positions** [PROPOSED] — lives in `src/positions.py`
 For one unit (group, country or national party) on one vote, using present members only
@@ -179,7 +206,7 @@ vs mean AI of countries on migration votes.
 | Date | Event | Source of the date |
 |---|---|---|
 | 2022-02-24 | Russia invades Ukraine | public fact |
-| 2024-04-10 | Asylum and Migration Pact adopted | read from `votes` in phase 1 |
+| 2024-04-10 | Asylum and Migration Pact adopted | [CHECKED] in `votes`: main votes on crisis, asylum and migration management, screening, Eurodac, return border procedure, qualification, reception, all on this day |
 | 2024-06-09 | EU election (last day of voting) | public fact |
 | 2024-07-16 | Term 10 starts | dataset, B above |
 
