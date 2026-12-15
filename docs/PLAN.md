@@ -1,0 +1,316 @@
+# PLAN: Group or country? How MEPs vote on migration
+
+Draft of 15 Dec 2026. Two kinds of statements in this file:
+
+- **[CHECKED]**: seen in the real data (HowTheyVote release `2026-12-12`, checked 15 Dec).
+- **[PROPOSED]**: a choice we make. The team approves or changes it **before** code uses it.
+  Once approved, remove the tag. Every proposed rule has one place in the code where it lives.
+
+Anything not tagged is project logistics or a direct consequence of the question.
+
+---
+
+## 1. Question
+
+> **On migration, do Members of the European Parliament vote with their political group or with
+> their country, and do crises change that?**
+
+| # | Sub-question | Answered by |
+|---|---|---|
+| Q1 | Group or country? When MEPs break from their group, do they follow their national party or their country? | `20_group_vs_country` |
+| Q2 | Which camps form? Do MEPs cluster by group or by geography? | `30_blocs_pca` |
+| Q3 | Do events change it? Ukraine (Feb 2022), Asylum Pact (Apr 2024), 2024 election | `40_time_events` |
+| Q4 | Forecast: which groups back a migration amendment, and does it pass? | `50_forecast` |
+
+Explain first, predict second: Q1–Q3 are the core, Q4 is a bonus built on them.
+
+---
+
+## 2. Data
+
+### 2.1 Source tables [CHECKED]
+
+Release `2026-12-12`, 19 tables, one `.csv.gz` each (also bundled as `export.zip`).
+Votes run from 2019-07-15 to 2026-11-26: 25,962 votes, of which 2,578 have `is_main = True`.
+
+| Table | Columns | Notes |
+|---|---|---|
+| `votes` | id, timestamp, display_title, reference, description, amendment_subject, amendment_number, is_main, procedure_reference, procedure_title, procedure_type, procedure_stage, majority_type, count_for, count_against, count_abstention, count_did_not_vote, result, texts_adopted_reference | `result` (ADOPTED / REJECTED) and `procedure_stage` are filled **only from Jan 2024**. Some text fields contain line breaks: read with a real CSV parser. |
+| `member_votes` | vote_id, member_id, position, country_code, group_code, group_short_label, national_party_id, national_party_short_label | Country, group and party **on the day of the vote**. `position` ∈ FOR, AGAINST, ABSTENTION, DID_NOT_VOTE. ~850 MB uncompressed. |
+| `members` | id, first_name, last_name, country_code, date_of_birth, email, facebook, twitter | We keep only id, names, country. |
+| `countries` | code, iso_alpha_2, label | 3-letter code (e.g. LUX), includes GBR (term 9). |
+| `groups` | code, official_label, label, short_label | 11 codes: EPP, SD, RENEW, GREEN_EFA, GUE_NGL, ECR, ID, PFE, ESN, NI, GUE_NGL_1995_0. |
+| `group_memberships` | member_id, group_code, term, start_date, end_date | |
+| `national_parties` | id, label, short_label, start_date, end_date, country_code | |
+| `national_party_memberships` | member_id, national_party_id, start_date, end_date | |
+| `oeil_subjects` | code, label | e.g. `7.10.08` Migration policy |
+| `oeil_subject_votes` | vote_id, oeil_subject_code | |
+| `eurovoc_concepts` | id, label | ids are numbers or `c_…` strings: read as text |
+| `eurovoc_concept_votes` | vote_id, eurovoc_concept_id | |
+| `committees` | code, label, abbreviation | LIBE = Civil Liberties, Justice and Home Affairs |
+| `responsible_committee_votes` | vote_id, committee_code | |
+| `geo_areas` | code, label, iso_alpha_2 | |
+| `geo_area_votes` | vote_id, geo_area_code | |
+| `amendment_authors_votes` | vote_id, author_type, group_code, committee_code | From 2024-01-15 only. author_type ∈ GROUP, ORIGINAL_TEXT, COMMITTEE, MEMBERS, RAPPORTEUR, ORALLY. One vote can have several authors. |
+| `amendment_urls` | vote_id, amendment_number, url | From 2024-01-16 only. Links to amendment PDFs. |
+| `groups_required_for_majority` | vote_id, group_codes | From 2024-01-16 only. `group_codes` like `EPP+GREEN_EFA`. Derived from the result: **never a forecast input**. |
+
+Phase 1 re-checks this table against every new download and lists any difference here.
+
+### 2.2 Our tables
+
+All written to `data/processed/` as Parquet, rebuilt by `make data` (phase 1–2) or `make analysis`
+(phase 3–4). Hand-made files live in `data/manual/` and are committed.
+
+| # | Table | One row per | Built by | Key columns |
+|---|---|---|---|---|
+| 1 | `mig_votes` | migration vote | `src/scope.py` | vote_id, timestamp, term, year, display_title, is_main, is_amendment, result, match_oeil, match_eurovoc, match_libe, match_title, scope_score |
+| 2 | `mig_member_votes` | MEP × migration vote | `src/scope.py` | vote_id, member_id, term, position, value, country_code, group_code, national_party_id |
+| 3 | `group_positions` | group × vote | `src/positions.py` | vote_id, group_code, n_for, n_against, n_abst, n_absent, n_present, position, ai |
+| 4 | `country_positions` | country × vote | `src/positions.py` | same, with country_code |
+| 5 | `party_positions` | national party × vote | `src/positions.py` | same, with national_party_id |
+| 6 | `matrix_t9` | MEP (term 9) | `src/matrix.py` | member_id, then one column per vote: +1 / −1 / 0 / NaN |
+| 7 | `matrix_t10` | MEP (term 10) | `src/matrix.py` | same |
+| 8 | `defections` | MEP × vote where the MEP left their group | `20_group_vs_country` | vote_id, member_id, group_code, country_code, defection_type |
+| 9 | `mep_map` | MEP × term | `30_blocs_pca` | member_id, term, pc1, pc2, cluster, group_code, country_code |
+| 10 | `amendments` | migration amendment vote, 2024+ | `src/amendments.py` | vote_id, timestamp, amendment_number, amendment_subject, author_types, author_groups, url, result |
+| 11 | `amendment_direction` | same | **people**, `data/manual/amendment_direction.csv` | vote_id, direction, labelled_by, note |
+
+### 2.3 Flow
+
+```
+HowTheyVote release ──download.py──▶ data/raw/*.csv.gz
+                                         │
+                                   scope.py (2.4 C)
+                                         ▼
+                         mig_votes, mig_member_votes
+                          │                     │
+                   positions.py             matrix.py
+                          ▼                     ▼
+       group/country/party_positions     matrix_t9, matrix_t10
+                │        │                      │
+              Q1 (20)  Q3 (40)               Q2 (30)
+                                                  
+       amendments.py ──▶ amendments + data/manual/amendment_direction.csv ──▶ Q4 (50)
+
+       all of the above ──▶ app/app.py (dashboard)  and  docs/poster/*.png
+```
+
+### 2.4 Shared definitions
+
+Every notebook imports these from `src/`. Nobody re-implements them.
+
+**A. Vote coding** [CHECKED values, rule fixed by the course]
+FOR = +1, AGAINST = −1, ABSTENTION = 0, DID_NOT_VOTE = **NaN**.
+Absent is not abstention: NaN is never replaced by 0 in any count, average or index.
+
+**B. Terms** [CHECKED dates]
+Term 9: votes before 2024-07-16. Term 10: votes from 2024-07-16. Derived from `votes.timestamp`.
+MEPs and groups differ between terms (ID existed in term 9; PFE and ESN in term 10), so matrices,
+PCA and clustering are always built **per term**.
+
+**C. Migration scope** [PROPOSED] — lives in `src/scope.py`
+
+A vote is a migration vote if **at least one** of these holds:
+
+1. **OEIL subject** is one of [CHECKED codes]:
+   `7.10` Free movement and integration of third-country nationals,
+   `7.10.04` External borders crossing and controls, visas,
+   `7.10.06` Asylum, refugees, displaced persons; AMIF,
+   `7.10.08` Migration policy.
+   Excluded on purpose: `7.10.02` Schengen (mostly internal free movement),
+   `7.30.30.02` trafficking (mostly not migration), `6.50` humanitarian aid.
+2. **EuroVoc concept** is one of [CHECKED ids]:
+   1302 immigration, 1462 integration of migrants, 185 migration control, 1909 migration,
+   1911 return migration, 1913 forced migration, 1915 illegal migration, 2509 migration policy,
+   259 migratory movement, 2867 political asylum, 2986 refugee, 2991 political refugee,
+   3320 migrant, 447958 European Union Agency for Asylum, 5540 border control, 5597 right of
+   asylum, 5649 external border of the EU, 6541 EU migration policy, 8439 Frontex,
+   c_ff638149 asylum seeker, c_0894af6b internally displaced person.
+   Excluded on purpose: occupational / rural migration, migrant worker (labour mobility),
+   Schengen, visa policy, aid to refugees, cross-border cooperation.
+
+Two extra signals are recorded but **do not select** a vote on their own:
+`match_libe` (responsible committee is LIBE) and `match_title` (the title contains
+migr, asyl, refug, border, return, frontex, visa; case-insensitive).
+
+`scope_score` = number of matched OEIL codes + matched EuroVoc concepts + match_libe + match_title.
+The 30 matched votes with the lowest score are printed for a hand check. Votes we reject by hand
+go into `data/manual/scope_exclusions.csv` (vote_id, reason), which `scope.py` applies last.
+
+**D. Positions** [PROPOSED] — lives in `src/positions.py`
+For one unit (group, country or national party) on one vote, using present members only
+(FOR, AGAINST, ABSTENTION):
+
+- `position` = the most common choice. A tie → no position (NaN).
+- Units with fewer than 2 present members get no position and no index.
+
+**E. Agreement Index** [standard formula, Hix, Noury & Roland 2005]
+
+```
+AI = (max(Y, N, A) − ½ · (Y + N + A − max(Y, N, A))) / (Y + N + A)
+```
+
+Y, N, A = number of present members voting FOR, AGAINST, ABSTENTION. Absent members are left out.
+AI = 1: everyone voted the same. AI = 0: perfectly split three ways. Averages over votes are plain
+means, one vote = one observation [PROPOSED].
+
+**F. Defection** [PROPOSED] — lives in `src/positions.py`, used by Q1
+An MEP **defects** on a vote when they were present, their group has a position, and their
+position differs from it (voting ABSTENTION while the group votes FOR counts).
+
+Each defection gets one type, comparing the MEP with the **other** present members of their
+national party and of their country (the MEP is left out, so a party is not "followed" just
+because the MEP voted):
+
+| Type | Meaning |
+|---|---|
+| `party_and_country` | same as both the rest of their national party and the rest of their country |
+| `party_only` | same as the rest of their national party, not their country |
+| `country_only` | same as the rest of their country, not their national party |
+| `alone` | neither |
+| `no_party_peer` | no other present member of their party, and not with their country |
+
+Main Q1 number: share of defections in each type. Plus the classic comparison: mean AI of groups
+vs mean AI of countries on migration votes.
+
+**G. Events** [PROPOSED list, dates to confirm from the data where possible]
+
+| Date | Event | Source of the date |
+|---|---|---|
+| 2022-02-24 | Russia invades Ukraine | public fact |
+| 2024-04-10 | Asylum and Migration Pact adopted | read from `votes` in phase 1 |
+| 2024-06-09 | EU election (last day of voting) | public fact |
+| 2024-07-16 | Term 10 starts | dataset, B above |
+
+The 2015 refugee crisis is **not** in the data (it starts in July 2019).
+
+**H. Confound** (must appear on the poster)
+A change between term 9 and term 10 can come from new MEPs and new groups, not from events.
+The cleanest event test is therefore **inside term 9**: before vs after 2022-02-24, same MEPs.
+
+---
+
+## 3. Repository structure
+
+```
+README.md                 how to rerun everything
+Makefile                  make data / make analysis / make app
+requirements.txt
+docs/
+  PLAN.md                 this file
+  TASKS.md                who does what, by when
+  poster/                 poster figures, PNG 300 dpi
+src/
+  config.py               paths, term dates, migration codes, events (one place)
+  download.py             release → data/raw/, row counts, DOWNLOADED.txt
+  scope.py                mig_votes, mig_member_votes
+  positions.py            group/country/party positions, Agreement Index, defection types
+  matrix.py               matrix_t9, matrix_t10
+  amendments.py           amendments table + empty labelling sheet
+notebooks/
+  10_eda.ipynb
+  20_group_vs_country.ipynb
+  30_blocs_pca.ipynb
+  40_time_events.ipynb
+  50_forecast.ipynb
+app/
+  app.py                  Streamlit dashboard
+data/
+  raw/                    not in git
+  processed/              not in git
+  manual/                 in git: amendment_direction.csv, scope_exclusions.csv
+```
+
+`preprocessing.py` (Monday draft) is removed in phase 1 once `src/` replaces it.
+
+---
+
+## 4. Analysis plan
+
+Each notebook: load from `data/processed/`, no copy of shared logic, ends with 1–2 figures in
+`docs/poster/` (PNG, 300 dpi) and **one sentence of conclusion** written from the numbers.
+
+**10_eda**
+Migration votes per year and per term, main vs amendment votes, turnout (share of absent),
+how many votes come from each scope signal (OEIL / EuroVoc / both).
+
+**20_group_vs_country (Q1)**
+1. Mean AI of groups vs mean AI of countries, per term.
+2. Defection rate per group.
+3. Defection types (2.4 F): share of each, per group and per country.
+Figure: stacked bar of defection types per group; Europe map of how often each country's MEPs
+leave their group.
+
+**30_blocs_pca (Q2)** [PROPOSED details]
+1. Per term, keep MEPs present in at least 50% of that term's migration votes.
+2. Fill the remaining NaN with the **vote's mean** (not 0, and not the group's mean, which would
+   leak the group into the test). Explained on the poster as a limitation.
+3. PCA, 2 components; report explained variance.
+4. k-means on the 2 PCA coordinates, k from 2 to 8, choose k with the best silhouette score.
+5. Compare clusters with groups and with countries using the Adjusted Rand Index (ARI):
+   higher ARI with groups → camps follow groups; higher with countries → geography.
+Figure: MEP map coloured by group, one panel per term.
+
+**40_time_events (Q3)**
+1. Group AI and country AI per quarter, with event lines (2.4 G).
+2. Inside term 9: mean group AI before vs after 2022-02-24, with a 95% bootstrap confidence
+   interval over votes [PROPOSED].
+3. Same comparison for the group-vs-country gap.
+Caveat: the mix of votes changes over time (more amendments in some periods).
+Figure: timeline with event lines.
+
+**50_forecast (Q4)** [PROPOSED details]
+- Data: migration amendment votes from 2024-01-15 (`amendments` + labels). Only labelled rows.
+- Targets: (a) `adopted` (result = ADOPTED); (b) per group, `group_supports` (group position = FOR),
+  with one row per amendment × group.
+- Inputs: direction, author type, author group(s), "author group = this group" (for b), the
+  group (for b), term. **Never**: vote counts, group positions, `groups_required_for_majority`,
+  `result` — they are the answer.
+- Split by time: oldest 70% of votes train, newest 30% test. No random split.
+- Models: majority-class baseline, decision tree (max depth 3), logistic regression.
+- Metrics: accuracy and macro F1 on the test set. The tree is drawn on the poster.
+- Risk: if few amendments are labelled, results are reported with their sample size and kept modest.
+
+**Direction labels** [PROPOSED definitions]
+- `restrictive`: makes entry, stay or asylum harder, or adds control, detention or returns.
+- `protective`: adds rights, safeguards, reception or legal routes.
+- `neutral`: technical, budgetary or procedural, or unclear.
+AI may suggest a label in a separate `suggested_direction` column; a person fills `direction` and
+`labelled_by`. Unclear cases go to the team, with a `note`.
+
+---
+
+## 5. Roles
+
+| Role | Owns | Hands over |
+|---|---|---|
+| **A** data pipeline (critical path) | `src/`, Makefile, README, poster layout | tables of 2.2 #1–7 by Tue night |
+| **B** analysis | notebooks 10–40 (Q1–Q3) | poster figures and conclusions, Thu 14:00 |
+| **C** forecast + product | `amendments.py`, labels, notebook 50, `app/app.py` | forecast figure, working dashboard, Thu |
+
+Group lead: [to assign]. The lead runs the morning report to the professor (done / blocking).
+Names per role: see `docs/TASKS.md`.
+
+---
+
+## 6. Schedule
+
+| Day | Goal |
+|---|---|
+| Mon 14 | Organisation, dataset, ideas |
+| Tue 15 | Pitch the problematic. Phase 1–2: data ready, migration count known |
+| Wed 16 | Phase 3 notebooks; phase 4 labelling starts |
+| Thu 17 | Forecast + dashboard. **14:00 figures frozen.** Poster written. **Upload before Fri 08:00** |
+| Fri 18 | Poster session, MS 105: ~6 min speech shared by all three, then questions |
+
+---
+
+## 7. Poster outline
+
+1. Title, question, names, course.
+2. Dataset: HowTheyVote.eu, what one row means, migration scope and its size.
+3. Process: actors → mechanism → recorded data → our pipeline (flow of 2.3).
+4. Q1 figure + one sentence. 5. Q2 figure + one sentence. 6. Q3 figure + one sentence.
+7. Q4: the tree and its scores against the baseline.
+8. Conclusion, limits (absent ≠ abstention, 2024 confound, scope rule, labels), how to rerun.
