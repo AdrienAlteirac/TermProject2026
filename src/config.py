@@ -26,6 +26,10 @@ POSTER_DIR = ROOT / "docs" / "poster"        # poster figures
 # GitHub API address of the newest HowTheyVote data release
 RELEASE_API = "https://api.github.com/repos/HowTheyVote/data/releases/latest"
 
+# Country shapes for the maps: Natural Earth, 1:50m, public domain (naturalearthdata.com)
+SHAPES_URL = "https://naciscdn.org/naturalearth/50m/cultural/ne_50m_admin_0_countries.zip"
+SHAPES_FILE = RAW_DIR / "ne_50m_admin_0_countries.zip"
+
 # --------------------------------------------------------------------------- #
 # 2.4 A - Vote coding. Absent (DID_NOT_VOTE) is NOT abstention: it becomes NaN.
 # --------------------------------------------------------------------------- #

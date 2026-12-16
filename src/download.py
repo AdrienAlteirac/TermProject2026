@@ -7,6 +7,7 @@ What it does:
        pandas reads .csv.gz directly.
     3. Print the number of rows of each table.
     4. Write the release name and download date to data/raw/DOWNLOADED.txt.
+    5. Download the country shapes used by the maps (Natural Earth, ~0.8 MB).
 
 Run from the repo root:
     python -m src.download
@@ -18,7 +19,7 @@ from datetime import date
 
 import pandas as pd
 
-from src.config import RAW_DIR, RELEASE_API
+from src.config import RAW_DIR, RELEASE_API, SHAPES_FILE, SHAPES_URL
 
 # GitHub refuses requests without a User-Agent header.
 HEADERS = {"User-Agent": "TermProject2026-download-script"}
@@ -73,6 +74,13 @@ def main() -> None:
         f"release: {release['tag_name']}\ndownloaded: {date.today().isoformat()}\n"
     )
     print(f"\nWrote {RAW_DIR / 'DOWNLOADED.txt'}")
+
+    # Country shapes for the maps (downloaded once)
+    if SHAPES_FILE.exists():
+        print(f"  already here   {SHAPES_FILE.name}")
+    else:
+        print(f"  downloading    {SHAPES_FILE.name}")
+        urllib.request.urlretrieve(SHAPES_URL, SHAPES_FILE)
 
 
 if __name__ == "__main__":

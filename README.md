@@ -106,7 +106,7 @@ Run from the repo root with the venv active. Each step rebuilds its outputs from
 Without `make` (Windows), run the same steps by hand, in this order:
 
 ```powershell
-python -m src.download   # ~1.5 min: 19 tables (~110 MB) into data/raw/, prints row counts
+python -m src.download   # ~1.5 min: 19 tables (~110 MB) + country shapes into data/raw/
 python -m src.scope      # ~5 s: migration votes -> data/processed/mig_*.parquet, prints summary
 python -m src.positions  # ~5 s: group/country/party positions + defections, prints summary
 ```
@@ -120,7 +120,7 @@ not find pandas/pyarrow.
 | `src/download.py` | GitHub release | `data/raw/*.csv.gz`, `data/raw/DOWNLOADED.txt` |
 | `src/scope.py` | `data/raw/`, `data/manual/scope_exclusions.csv` | `mig_votes.parquet`, `mig_member_votes.parquet` |
 | `src/positions.py` | `mig_member_votes.parquet`, `national_parties` | `group_positions`, `country_positions`, `party_positions`, `defections` (.parquet) |
-| `notebooks/20_group_vs_country.ipynb` | the tables above | Q1 figures `docs/poster/q1_*.png` |
+| `notebooks/20_group_vs_country.ipynb` | the tables above, country shapes | Q1 figures `docs/poster/q1_*.png` (incl. a map of Europe) |
 
 Load a table in a notebook: `pd.read_parquet("../data/processed/mig_votes.parquet")`.
 

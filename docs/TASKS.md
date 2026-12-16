@@ -52,7 +52,7 @@ Each notebook ends with 1–2 key figures saved to `docs/poster/` (PNG, 300 dpi)
 of conclusion.
 
 - [ ] `10_eda`: what is in the migration data (votes per year, per term, main vs amendments)
-- [x] `20_group_vs_country`: defection types (Q1), 3 figures in `docs/poster/q1_*.png`
+- [x] `20_group_vs_country`: defection types (Q1), 3 figures in `docs/poster/q1_*.png` (one is a map of Europe)
 - [ ] `30_blocs_pca`: PCA + k-means, k chosen by silhouette, one plot per term (Q2)
 - [ ] `40_time_events`: cohesion over time with event lines, before/after Feb 2022 in term 9 (Q3)
 
