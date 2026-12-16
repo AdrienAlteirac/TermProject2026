@@ -616,7 +616,7 @@ print("4.5 Chart saved: 7_regions.png")
 
 # %% 4.6 Same question on a map of Europe
 # Left map: where each country's MEPs sit on average on axis 1 (blue = left, red = right).
-# Right map: the same number MINUS what we would expect from the political groups alone.
+# Right map: the same number MINUS what the political groups alone would predict.
 #   "Expected" = we replace every MEP by the average place of his or her group, then average
 #   by country. If a country is red on the left map but gray on the right map, it is "right"
 #   only because it elects right-wing groups: its MEPs vote like their group colleagues.
@@ -656,7 +656,7 @@ for row, term, bar_y in zip(axes, (9, 10), (0.53, 0.06)):
     norm = TwoSlopeNorm(vcenter=0, vmin=-limit, vmax=limit)
     for ax, column, title in zip(row, ("actual", "difference"), (
             "A. Where the country's MEPs sit on the map",
-            "B. What is left once we know their political groups")):
+            "B. Difference from what their parties alone would predict")):
         for code, geometry in borders.items():
             inside = code in numbers.index
             colour = LEFT_RIGHT(norm(numbers.loc[code, column])) if inside else "#f7f7f4"
@@ -696,3 +696,53 @@ fig.subplots_adjust(left=0.01, right=0.89, top=0.88, bottom=0.01, wspace=0.03, h
 fig.savefig(CHARTS / "8_europe_map.png", dpi=300)
 plt.close(fig)
 print("4.6 Chart saved: 8_europe_map.png")
+
+# %% 4.7 Heatmap: how often do two groups vote the same way?
+# For each vote we take the choice of the majority of each group (FOR, AGAINST or ABSTAIN),
+# like in 4.3. Then, for every pair of groups, we count the share of votes where both made the
+# same choice. The groups are sorted from left to right, like on the PCA map, so groups close
+# together on the map should also have a high % here.
+print("\n4.7 Agreement between groups (% of votes where both majorities made the same choice)")
+agreements = {}
+for term in (9, 10):
+    rows = mv[(mv["term"] == term) & mv["value"].notna()]
+    choice = rows.groupby(["vote_id", "group_code"])["value"].agg(
+        lambda s: s.value_counts().index[0]).unstack()
+    codes = [g for g in GROUPS if g in choice.columns and g != "NI"]
+    agreements[term] = pd.DataFrame(
+        {a: {b: (choice[a] == choice[b]).mean() * 100 for b in codes} for a in codes})
+    print(f"  {TERM_NAMES[term]}\n{agreements[term].round(0).rename(index=lambda g: GROUPS[g][0], columns=lambda g: GROUPS[g][0]).to_string()}")
+
+AGREE = LinearSegmentedColormap.from_list("agree", ["#f7f7f4", "#9ec5f4", "#257de0", "#0b3f7a"])
+fig, axes = plt.subplots(1, 2, figsize=(15, 7.2))
+for ax, term in zip(axes, (9, 10)):
+    table = agreements[term]
+    labels = [GROUPS[g][0] for g in table.index]
+    grid = table.to_numpy().copy()
+    grid[range(len(grid)), range(len(grid))] = float("nan")   # a group with itself: always 100%
+    AGREE.set_bad("#e1e0d9")
+    ax.imshow(grid, cmap=AGREE, vmin=0, vmax=100)
+    for i in range(len(table)):
+        for j in range(len(table)):
+            value = table.iloc[i, j]
+            ax.text(j, i, "" if i == j else f"{value:.0f}", ha="center", va="center", fontsize=11,
+                    color="white" if value >= 60 else INK)
+    ax.set_xticks(range(len(labels)), labels, fontsize=10.5, rotation=0)
+    ax.set_yticks(range(len(labels)), labels, fontsize=10.5)
+    ax.xaxis.tick_top()
+    ax.tick_params(length=0)
+    ax.spines[:].set_visible(False)
+    ax.set_xticks([x - 0.5 for x in range(1, len(labels))], minor=True)
+    ax.set_yticks([y - 0.5 for y in range(1, len(labels))], minor=True)
+    ax.grid(which="minor", color="white", linewidth=2)
+    ax.tick_params(which="minor", length=0)
+    ax.set_title(f"{TERM_NAMES[term]}", fontsize=13, loc="left", pad=28)
+fig.suptitle("Groups next to each other on the map are the ones that vote together",
+             x=0.01, ha="left", fontsize=16, fontweight="bold")
+fig.text(0.01, 0.915, "% of migration votes where the majorities of the two groups made the same "
+         "choice. Groups sorted from left to right, like on the PCA map. Dark = often together.",
+         fontsize=10.5, color="#555555")
+fig.tight_layout(rect=(0, 0, 1, 0.9), w_pad=4)
+fig.savefig(CHARTS / "9_agreement_heatmap.png", dpi=300)
+plt.close(fig)
+print("4.7 Chart saved: 9_agreement_heatmap.png")
