@@ -17,6 +17,8 @@ from sklearn.decomposition import PCA
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
+if (RAW / "export" / "votes.csv").exists():   # the HowTheyVote zip unpacks into data/raw/export
+    RAW = RAW / "export"
 PROCESSED = ROOT / "data" / "processed"
 CHARTS = ROOT / "Q2_Charts"
 PROCESSED.mkdir(parents=True, exist_ok=True)
@@ -145,6 +147,7 @@ print("\n1.4 Chart saved: Q2_Charts/1_presence.png")
 # %% 2.1 Fill the empty cells, then squeeze the table into 2 numbers per MEP
 maps = {}    # term -> position of each MEP on the map (pc1 = left-right, pc2 = up-down)
 pcas = {}    # term -> the fitted PCA, to know how much information the map keeps
+weights = {} # term -> weight of every vote on axis 1 and axis 2 (what moves an MEP on the map)
 
 print("\n2.1 PCA")
 for term in (9, 10):
@@ -160,9 +163,22 @@ for term in (9, 10):
 
     # The sign of a PCA axis is arbitrary. We flip axis 1 so that the GUE/NGL group (The Left)
     # is on the left side of both maps. It changes nothing except how easy it is to read.
+    # Same idea for axis 2: we flip it so that the EPP is in the upper half of both maps.
+    # When we flip an axis, we also flip the weights of the votes, so they stay consistent.
+    signs = [1, 1]
     left_group = (infos[term]["group_code"] == "GUE_NGL").to_numpy()
     if points[left_group, 0].mean() > 0:
-        points[:, 0] *= -1
+        signs[0] = -1
+    epp = (infos[term]["group_code"] == "EPP").to_numpy()
+    if points[epp, 1].mean() < 0:
+        signs[1] = -1
+    points[:, :2] *= signs
+
+    # The weight of each vote: an MEP's place on axis 1 is (roughly) the sum over all votes of
+    #   weight of the vote x (how the MEP voted, +1 FOR / -1 AGAINST / 0 ABSTAIN, minus the average)
+    # So a vote with a big positive weight pushes the MEPs who voted FOR it to the right (or up).
+    weights[term] = pd.DataFrame({"axis1": pca.components_[0] * signs[0],
+                                  "axis2": pca.components_[1] * signs[1]}, index=matrix.columns)
 
     maps[term] = infos[term].assign(pc1=points[:, 0], pc2=points[:, 1])
     pcas[term] = pca
@@ -306,6 +322,104 @@ for term in (9, 10):
     print(f"  {TERM_NAMES[term]}: any two {mean_distance(m):.1f}, "
           f"same country {mean_distance(m, 'country_code'):.1f}, "
           f"same group {mean_distance(m, 'group_code'):.1f}")
+
+# %% 2.5 What do the two axes mean?
+# The % on each axis: imagine we measure how different all MEPs are from each other, over all
+# the votes at once (statistically: the total "variance" of the big table). Axis 1 is the single
+# direction that captures the biggest part of these differences; its % is that part.
+# Axis 2 captures the biggest part of what is left, and so on. The % of all axes add up to 100%.
+#
+# Which votes push an MEP right or left? Each vote has a weight on each axis (see 2.1).
+# To read the weights in plain words we split the votes in two halves:
+#   - "push right" votes: the half of the votes with the biggest positive weights on axis 1
+#   - "push left" votes:  the half with the biggest negative weights
+# and we look at how often each group voted FOR in each half. Same thing for axis 2 (up / down).
+N_AXES_SHOWN = 6
+
+
+def for_rate_by_side(term, axis):
+    """For each group: % of FOR among its MEPs, on the votes that push + and on those that push -."""
+    matrix, info, w = matrices[term], infos[term], weights[term][axis]
+    strong = w.abs() >= w.abs().median()            # we keep the half of the votes that matter most
+    plus, minus = w.index[strong & (w > 0)], w.index[strong & (w < 0)]
+    said_for = (matrix == 1).groupby(info["group_code"]).sum()
+    took_part = matrix.notna().groupby(info["group_code"]).sum()
+    rate = said_for / took_part * 100
+    return pd.DataFrame({"plus": rate[plus].mean(axis=1), "minus": rate[minus].mean(axis=1)}), \
+        len(plus), len(minus)
+
+
+print("\n2.5 What the axes mean: % of FOR of each group on the votes that push one way or the other")
+PLUS, MINUS = "#f47230", "#257de0"
+fig, axes = plt.subplots(2, 3, figsize=(16, 10), width_ratios=[0.8, 1, 1])
+for row, term in zip(axes, (9, 10)):
+    # Left box: the % kept by each axis
+    ax = row[0]
+    share = pcas[term].explained_variance_ratio_[:N_AXES_SHOWN] * 100
+    ax.bar(range(1, N_AXES_SHOWN + 1), share, color=[BLUE, BLUE] + [GRAY] * (N_AXES_SHOWN - 2),
+           width=0.7)
+    for x, value in enumerate(share, start=1):
+        ax.text(x, value + 1, f"{value:.0f}%", ha="center", fontsize=11, color=INK)
+    ax.set_xticks(range(1, N_AXES_SHOWN + 1), [f"Axis {i}" for i in range(1, N_AXES_SHOWN + 1)],
+                  fontsize=9.5)
+    ax.set_yticks([])
+    ax.set_ylim(0, 75)
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0)
+    ax.set_title(f"{TERM_NAMES[term]}\nShare of the differences kept by each axis",
+                 fontsize=11.5, loc="left")
+
+    # Middle and right boxes: who says FOR on the votes that push each way
+    for ax, axis, (word_plus, word_minus) in zip(
+            row[1:], ("axis1", "axis2"), (("right", "left"), ("up", "down"))):
+        rates, n_plus, n_minus = for_rate_by_side(term, axis)
+        codes = [g for g in GROUPS if g in rates.index and g != "NI"][::-1]
+        rates = rates.loc[codes]
+        for y, code in enumerate(codes):
+            ax.plot([rates.loc[code, "minus"], rates.loc[code, "plus"]], [y, y], color="#d6d5cd",
+                    linewidth=2.5, zorder=1)
+        ax.scatter(rates["plus"], range(len(codes)), s=90, color=PLUS, zorder=2,
+                   edgecolor="white", linewidth=1,
+                   label=f"Votes that push {word_plus} ({n_plus} votes)")
+        ax.scatter(rates["minus"], range(len(codes)), s=90, color=MINUS, zorder=2,
+                   edgecolor="white", linewidth=1,
+                   label=f"Votes that push {word_minus} ({n_minus} votes)")
+        ax.set_yticks(range(len(codes)), [GROUPS[g][0] for g in codes], fontsize=11)
+        ax.set_xlim(-3, 103)
+        ax.set_xticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
+        ax.grid(axis="x", color="#e1e0d9", linewidth=0.8)
+        ax.set_axisbelow(True)
+        ax.spines[:].set_visible(False)
+        ax.tick_params(length=0)
+        ax.set_xlabel("Share of the group's MEPs who voted FOR")
+        number = axis[-1]
+        ax.set_title(f"Axis {number}: who votes FOR the votes that push {word_plus} / {word_minus}",
+                     fontsize=11.5, loc="left")
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2, frameon=False,
+                  fontsize=9.5, handletextpad=0.2, columnspacing=1)
+        print(f"  {TERM_NAMES[term]}, axis {number} (% FOR on '{word_plus}' / '{word_minus}' votes): "
+              + ", ".join(f"{GROUPS[g][0]} {rates.loc[g, 'plus']:.0f}/{rates.loc[g, 'minus']:.0f}"
+                          for g in codes[::-1]))
+
+fig.suptitle("Axis 1 = does the right or the left support the vote? "
+             "Axis 2 = does the EPP (with Renew) support it?", x=0.01, ha="left", fontsize=16, fontweight="bold")
+fig.text(0.01, 0.94, "Voting FOR a vote that pushes right moves an MEP to the right of the map. "
+         "Example: in term 10, ECR, PfE and EPP vote FOR almost all the votes that push right, "
+         "the Left, Greens and S&D almost none.", fontsize=11, color="#555555")
+fig.tight_layout(rect=(0, 0, 1, 0.93), h_pad=3)
+fig.savefig(CHARTS / "7_what_the_axes_mean.png", dpi=300)
+plt.close(fig)
+
+# The 3 votes with the biggest weight on each side of each axis, to quote on the poster
+titles = votes.set_index("id")["display_title"]
+for term in (9, 10):
+    for axis in ("axis1", "axis2"):
+        w = weights[term][axis].sort_values()
+        for side, ids in (("-", w.index[:3]), ("+", w.index[::-1][:3])):
+            for vote_id in ids:
+                print(f"    {TERM_NAMES[term]} {axis} {side} weight {w[vote_id]:+.3f}: "
+                      f"vote {vote_id}, {titles[int(vote_id)][:80]}")
+print("2.5 Chart saved: 7_what_the_axes_mean.png")
 
 # =============================================================================
 # PART 3: FIND THE CAMPS (K-MEANS)
