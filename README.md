@@ -179,6 +179,10 @@ their group (6.3% → 4.6%). Groups did not move. It faded by the end of the ter
 election countries are more divided than ever (0.58). Only 47 votes on 13 texts fall in the year after,
 and the placebo test finds clear changes at other dates too: a temporary convergence, not a proven effect.
 
+**Poland, the exception:** after the invasion Polish MEPs left their group almost three times as often
+(2.4% → 7.0%; others 6.4% → 6.2%), mostly on the Asylum Pact: at its final votes the EPP voted 83% FOR,
+its Polish MEPs 3%. The poster story built on this: [`docs/POSTER_STORY.md`](docs/POSTER_STORY.md).
+
 ## Repository layout (target, see `docs/PLAN.md` section 3)
 
 ```
