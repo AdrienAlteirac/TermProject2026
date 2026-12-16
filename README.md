@@ -24,7 +24,7 @@ The task list with owners and deadlines is [`docs/TASKS.md`](docs/TASKS.md).
 
 | Phase | What | Owner | Status |
 |---|---|---|---|
-| 1 | Setup, download, migration scope | A | built; scope rule waiting for a team decision (PLAN.md 2.4 C) |
+| 1 | Setup, download, migration scope | A | built; scope rule decided (16 Dec); hand check to do |
 | 2 | Shared tables (positions, matrices) | A | not started |
 | 3 | Notebooks Q1–Q3 | B | not started |
 | 4 | Direction labels + forecast (Q4) | C | not started |
@@ -45,8 +45,8 @@ The two tables that matter most:
 - `member_votes`: one row per MEP per vote, with the MEP's country, group and position **on that
   day**. About 850 MB uncompressed: never load it whole if you only need migration votes.
 
-Migration votes are selected from their OEIL subjects and EuroVoc concepts (rule in
-`docs/PLAN.md` 2.4 C). The vote `result`, amendment authors and amendment links exist
+A vote is a migration vote if it has a migration OEIL subject, or a migration EuroVoc concept
+together with a migration word in its title (rule in `docs/PLAN.md` 2.4 C). The vote `result`, amendment authors and amendment links exist
 **only from January 2024 onward**.
 
 `data/raw/` is never committed. `data/raw/DOWNLOADED.txt` records the download date.
@@ -121,14 +121,13 @@ Load a table in a notebook: `pd.read_parquet("../data/processed/mig_votes.parque
 ## Phase 1 results (release 2026-12-12, downloaded 15 Dec)
 
 - 25,962 votes and 18,417,130 MEP votes in the full dataset.
-- The current scope rule (OEIL **or** EuroVoc) selects 1,117 migration votes: 134 main,
-  374 amendment, 729 in term 9 and 388 in term 10.
-- The hand check shows this rule is too broad: 749 votes come from EuroVoc alone, mostly
-  budgets, defence reports and human-rights resolutions. A stricter rule is being decided
-  (options with counts in `docs/PLAN.md` 2.4 C).
+- The first rule (OEIL **or** EuroVoc) kept 1,117 votes, too many: EuroVoc alone let in
+  whole budgets (127 votes on the 2026 budget), defence reports and human-rights resolutions.
+- The rule we use (16 Dec): OEIL, or EuroVoc with a title word. It selects **490** migration
+  votes: 93 main, 82 amendment, **383 in term 9** and **107 in term 10**, no budget votes.
 - All key votes (Asylum Pact 2024-04-10, safe third country, safe countries of origin, Return
   Regulation) are in scope.
-- Absent MEPs: 8.7% of MEP votes in term 9, 13.7% in term 10 (on the current scope).
+- Absent MEPs: 7.2% of MEP votes in term 9, 15.2% in term 10.
 
 ## Repository layout (target, see `docs/PLAN.md` section 3)
 

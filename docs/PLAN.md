@@ -121,9 +121,10 @@ PCA and clustering are always built **per term**.
 `is_amendment` = not a main vote, and `amendment_number` contains a digit. A "§" alone is a vote
 on a paragraph of the text, not an amendment, so it is not counted.
 
-**C. Migration scope** [PROPOSED] — lives in `src/scope.py`
+**C. Migration scope** [DECIDED 16 Dec, issue #2] — lives in `src/scope.py`
 
-A vote is a migration vote if **at least one** of these holds:
+A vote is a migration vote if it has a migration **OEIL subject**, **or** a migration
+**EuroVoc concept together with** a migration word in its title. The lists:
 
 1. **OEIL subject** is one of [CHECKED codes]:
    `7.10` Free movement and integration of third-country nationals,
@@ -142,21 +143,20 @@ A vote is a migration vote if **at least one** of these holds:
    Excluded on purpose: occupational / rural migration, migrant worker (labour mobility),
    Schengen, visa policy, aid to refugees, cross-border cooperation.
 
-Two extra signals are recorded but **do not select** a vote on their own:
-`match_libe` (responsible committee is LIBE) and `match_title` (the title contains
-migr, asyl, refug, border, return, frontex, visa; case-insensitive).
+`match_title` = the title contains migr, asyl, refug, border, return, frontex, visa
+(case-insensitive). It only counts together with EuroVoc. `match_libe` (responsible committee
+is LIBE) is recorded but never selects a vote.
 
 `scope_score` = number of matched OEIL codes + matched EuroVoc concepts + match_libe + match_title.
 The 30 matched **titles** with the lowest score are printed for a hand check (one title often
 has many amendment votes). Votes we reject by hand go into `data/manual/scope_exclusions.csv`
 (vote_id, reason), which `scope.py` applies last.
 
-**Phase 1 result with this rule (15 Dec): too broad, decision needed.**
-1,117 votes (146 titles). 749 of them are selected by EuroVoc alone, and the hand check shows
+**Why EuroVoc needs a title word (phase 1 check, 15 Dec).** With "OEIL or EuroVoc" we got 1,117 votes (146 titles). 749 of them are selected by EuroVoc alone, and the hand check shows
 these are mostly not about migration: the 2026 budget (126 votes), CSDP annual reports (65),
 the 2020 budget (36), reports on Türkiye (30), human-rights resolutions. 37 titles (503 votes)
 have only one signal. Every key vote (Asylum Pact 2024-04-10, safe third country, safe countries
-of origin, Return Regulation) is caught by OEIL. Options, with real counts:
+of origin, Return Regulation) is caught by OEIL. Options we compared, with real counts:
 
 | Rule | Votes | Main | Amendment | Term 9 | Term 10 | Titles |
 |---|---|---|---|---|---|---|
@@ -164,6 +164,10 @@ of origin, Return Regulation) is caught by OEIL. Options, with real counts:
 | A: OEIL, or EuroVoc together with LIBE or a title word | 523 | 97 | 106 | 416 | 107 | 103 |
 | B: OEIL only | 368 | 77 | 62 | 280 | 88 | 86 |
 | C: any 2 of the 4 signals | 500 | 95 | 102 | 393 | 107 | 101 |
+| **chosen: OEIL, or EuroVoc together with a title word** | **490** | **93** | **82** | **383** | **107** | **99** |
+
+The team chose the last rule (Adrien's, already used in his Q2 code): 0 budget votes left.
+The 30 least likely titles still need the hand check.
 
 **D. Positions** [PROPOSED] — lives in `src/positions.py`
 For one unit (group, country or national party) on one vote, using present members only

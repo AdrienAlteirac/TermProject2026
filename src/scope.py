@@ -1,10 +1,11 @@
 """
 Step 2 of the pipeline: keep only migration votes (docs/PLAN.md, section 2.4 C).
 
-A vote is a migration vote if it has at least one migration OEIL subject
-OR at least one migration EuroVoc concept (lists in src/config.py).
-Two extra signals are recorded but never select a vote on their own:
-the responsible committee is LIBE, and the title contains a migration word.
+A vote is a migration vote if (lists in src/config.py):
+    it has a migration OEIL subject,
+    OR it has a migration EuroVoc concept AND a migration word in its title.
+EuroVoc alone is too broad: whole EU budgets carry a migration concept
+(decided 16 Dec, issue #2). The LIBE committee is recorded but never selects a vote.
 
 Output (data/processed/):
     mig_votes.parquet         one row per migration vote
@@ -81,8 +82,8 @@ def build_mig_votes() -> pd.DataFrame:
     votes["match_oeil"] = votes["n_oeil"] > 0
     votes["match_eurovoc"] = votes["n_eurovoc"] > 0
 
-    # The rule: OEIL or EuroVoc
-    mig = votes[votes["match_oeil"] | votes["match_eurovoc"]].copy()
+    # The rule: OEIL, or EuroVoc together with a title word
+    mig = votes[votes["match_oeil"] | (votes["match_eurovoc"] & votes["match_title"])].copy()
 
     # Votes rejected by hand after checking (data/manual/scope_exclusions.csv)
     excluded = pd.read_csv(MANUAL_DIR / "scope_exclusions.csv")["vote_id"]
@@ -135,7 +136,7 @@ def report(mig: pd.DataFrame, mv: pd.DataFrame) -> None:
 
     print("\nSelected by:")
     print(f"  OEIL only:            {(mig['match_oeil'] & ~mig['match_eurovoc']).sum():,}")
-    print(f"  EuroVoc only:         {(~mig['match_oeil'] & mig['match_eurovoc']).sum():,}")
+    print(f"  EuroVoc + title only: {(~mig['match_oeil'] & mig['match_eurovoc']).sum():,}")
     print(f"  both:                 {(mig['match_oeil'] & mig['match_eurovoc']).sum():,}")
 
     print("\nVotes per term (main votes in brackets):")

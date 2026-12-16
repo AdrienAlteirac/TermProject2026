@@ -30,7 +30,7 @@ Each phase ends with a check: show the results, agree, then move on.
 - [x] Compare real columns with PLAN.md section 2.1, list every difference, update PLAN.md
 - [x] `src/scope.py`: migration rule (PLAN.md 2.4) → `mig_votes`, `mig_member_votes`
 - [x] Print: total migration votes, main votes, votes per term, votes per year
-- [ ] **Decide the scope rule**: the current one is too broad (PLAN.md 2.4 C, options A/B/C)
+- [x] Decide the scope rule: OEIL, or EuroVoc with a title word (16 Dec, issue #2)
 - [ ] Hand-check the 30 matched titles least likely to be about migration (A + B);
   rejected ones go to `data/manual/scope_exclusions.csv`
 
