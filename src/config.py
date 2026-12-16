@@ -86,9 +86,26 @@ MIGRATION_EUROVOC = {
     "c_0894af6b": "internally displaced person",
 }
 
-# Extra signals: recorded, but they do not select a vote on their own.
+# Title words: they select a vote only together with a EuroVoc concept.
+# LIBE committee: recorded, but never selects a vote.
 MIGRATION_COMMITTEE = "LIBE"
 MIGRATION_TITLE_WORDS = r"migr|asyl|refug|border|return|frontex|visa"
+
+# --------------------------------------------------------------------------- #
+# 2.4 D / F - Groups and parties
+# --------------------------------------------------------------------------- #
+
+# One old code for The Left appears on a single vote (3 MEPs): same group.
+GROUP_CODE_FIX = {"GUE_NGL_1995_0": "GUE_NGL"}
+
+# Non-attached members (NI) are not a group with a common line, so they have no
+# "group position" to follow or leave. They are left out of the group measures of Q1
+# (they still count in their country). Decided by Ali for Q1, 16 Dec.
+NO_GROUP_LINE = {"NI"}
+
+# In national_parties, independents of one country share one id ("Independent").
+# They are not a party: we treat them as having no national party.
+NO_PARTY_LABELS = {"Independent", "Indépendant", "Indépendent", "Independiente", "-"}
 
 # --------------------------------------------------------------------------- #
 # 2.4 G - Events drawn on the timelines
