@@ -352,7 +352,7 @@ const body = k.plateHtml({
     `Term 9: ${DATA.terms["9"].votes} votes, ${pct(m9.fill[0])} follow the group, and of ${m9.defections.toLocaleString("en")} breaks ${pct(m9.fill[2])} follow the national party only against ${pct(m9.fill[3])} the country only. ` +
     `Term 10: ${DATA.terms["10"].votes} votes, ${pct(m10.fill[0])}, ${pct(m10.fill[2])} and ${pct(m10.fill[3])}. ` +
     `Average cohesion (Agreement Index): groups ${m9.groupAI} / ${m10.groupAI}, countries ${m9.countryAI} / ${m10.countryAI}. ` +
-    `Provisional: OEIL-only migration votes, HowTheyVote release ${DATA.release}; coin flow follows the real odds.`,
+    `Provisional: 490 migration votes (rule of 16 Dec), HowTheyVote release ${DATA.release}; coin flow follows the real odds.`,
   body: `<div class="iso-stage" tabindex="0" role="slider" aria-label="Vote sorter: arrow keys switch between term 9 and term 10" aria-valuemin="9" aria-valuemax="10" aria-valuenow="9">${svg}</div>`,
 });
 

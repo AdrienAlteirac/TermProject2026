@@ -1,8 +1,8 @@
 """
 Numbers for the mechanics figure (docs/figures/mechanics/).
 
-PROVISIONAL: computed on the OEIL-only migration votes (rule B of PLAN.md 2.4 C,
-the core every scope option keeps), before phase 2. When src/positions.py exists,
+Computed on all migration votes in mig_votes (rule of PLAN.md 2.4 C, decided 16 Dec).
+PROVISIONAL until phase 2: when src/positions.py exists,
 this script should import its functions instead of repeating 2.4 D and F here.
 
 Run from the repo root after `make data`:
@@ -44,7 +44,7 @@ def unit_counts(present: pd.DataFrame, unit: str) -> pd.DataFrame:
 
 def main() -> None:
     votes = pd.read_parquet(PROCESSED / "mig_votes.parquet")
-    core = votes.loc[votes["match_oeil"], ["vote_id", "term"]]
+    core = votes[["vote_id", "term"]]
     mv = pd.read_parquet(PROCESSED / "mig_member_votes.parquet")
     mv = mv[mv["vote_id"].isin(core["vote_id"])]
     present = mv[mv["position"].isin(CHOICES)].copy()
@@ -77,7 +77,7 @@ def main() -> None:
     present["kind"] = np.where(defects, kind, "")
     present["has_group"] = has_group
 
-    out = {"scope": "OEIL-only migration votes (provisional)", "release": "2026-12-12", "terms": {}}
+    out = {"scope": "migration votes, rule of 16 Dec (provisional)", "release": "2026-12-12", "terms": {}}
     for term, rows in present.groupby("term"):
         judged = rows[rows["has_group"]]
         d = judged[judged["defects"]]
