@@ -613,3 +613,86 @@ fig.tight_layout(rect=(0, 0, 1, 0.935), h_pad=4)
 fig.savefig(CHARTS / "7_regions.png", dpi=300)
 plt.close(fig)
 print("4.5 Chart saved: 7_regions.png")
+
+# %% 4.6 Same question on a map of Europe
+# Left map: where each country's MEPs sit on average on axis 1 (blue = left, red = right).
+# Right map: the same number MINUS what we would expect from the political groups alone.
+#   "Expected" = we replace every MEP by the average place of his or her group, then average
+#   by country. If a country is red on the left map but gray on the right map, it is "right"
+#   only because it elects right-wing groups: its MEPs vote like their group colleagues.
+# Country borders: assets/europe.geojson (github.com/leakyMirror/map-of-europe, CC BY-SA).
+import json
+
+from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+from matplotlib.patches import Polygon
+
+with open(ROOT / "assets" / "europe.geojson", encoding="utf-8") as f:
+    borders = {feature["properties"]["ISO3"]: feature["geometry"] for feature in json.load(f)["features"]}
+
+
+def shapes(geometry):
+    """The outer outline(s) of a country, as lists of (longitude, latitude) points."""
+    if geometry["type"] == "Polygon":
+        return [geometry["coordinates"][0]]
+    return [polygon[0] for polygon in geometry["coordinates"]]   # MultiPolygon: islands etc.
+
+
+LEFT_RIGHT = LinearSegmentedColormap.from_list("left_right", ["#257de0", "#f0efe9", "#e3344c"])
+
+country_maps = {}
+for term in (9, 10):
+    m = maps[term]
+    group_place = m.groupby("group_code")["pc1"].transform("mean")   # each MEP -> group average
+    country_maps[term] = pd.DataFrame({
+        "actual": m.groupby("country_code")["pc1"].mean(),
+        "expected": group_place.groupby(m["country_code"]).mean(),
+    }).assign(difference=lambda d: d["actual"] - d["expected"])
+
+print("\n4.6 Countries: average place on axis 1, and what is left once we know the groups")
+fig, axes = plt.subplots(2, 2, figsize=(12, 14))
+for row, term, bar_y in zip(axes, (9, 10), (0.53, 0.06)):
+    numbers = country_maps[term]
+    limit = numbers["actual"].abs().max()          # same colour scale for both maps of a row
+    norm = TwoSlopeNorm(vcenter=0, vmin=-limit, vmax=limit)
+    for ax, column, title in zip(row, ("actual", "difference"), (
+            "A. Where the country's MEPs sit on the map",
+            "B. What is left once we know their political groups")):
+        for code, geometry in borders.items():
+            inside = code in numbers.index
+            colour = LEFT_RIGHT(norm(numbers.loc[code, column])) if inside else "#f7f7f4"
+            for outline in shapes(geometry):
+                ax.add_patch(Polygon(outline, closed=True, facecolor=colour,
+                                     edgecolor="white" if inside else "#e1e0d9", linewidth=0.5))
+        ax.set_xlim(-12, 35)
+        ax.set_ylim(34, 71.5)
+        ax.set_aspect(1.6)          # simple fix so that the north of Europe is not too stretched
+        ax.axis("off")
+        ax.set_title(f"{TERM_NAMES[term]}\n{title}", fontsize=12.5, loc="left")
+        # Write the value on the 3 countries most to the left and the 3 most to the right
+        for code in pd.concat([numbers[column].nsmallest(3), numbers[column].nlargest(3)]).index:
+            if code in borders:
+                biggest = max(shapes(borders[code]), key=len)
+                lon = sum(p[0] for p in biggest) / len(biggest)
+                lat = sum(p[1] for p in biggest) / len(biggest)
+                ax.text(lon, lat, f"{country_names[code]}\n{numbers.loc[code, column]:+.1f}",
+                        ha="center", va="center", fontsize=8.5, color=INK,
+                        path_effects=[withStroke(linewidth=2, foreground="white")])
+    bar = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=LEFT_RIGHT),
+                       cax=fig.add_axes((0.91, bar_y, 0.015, 0.3)))
+    bar.set_label("← left          average place on axis 1          right →", fontsize=10)
+    bar.outline.set_visible(False)
+    print(f"  {TERM_NAMES[term]}: spread between countries {numbers['actual'].std():.1f} on the "
+          f"left map, {numbers['difference'].std():.1f} once we know the groups. Biggest differences: "
+          + ", ".join(f"{country_names[c]} {v:+.1f}"
+                      for c, v in numbers["difference"].sort_values(key=abs).tail(4).items()))
+
+fig.suptitle("Countries look different (A), but almost all of it comes from the groups they "
+             "elect (B)", x=0.01, ha="left", fontsize=16, fontweight="bold")
+fig.text(0.01, 0.955, "Blue = the country's MEPs vote more like the left on migration, red = more "
+         "like the right.\nMap B is pale almost everywhere: inside a group, MEPs vote alike "
+         "whatever their country. Hungary in term 9: Fidesz had no group (NI) after leaving the "
+         "EPP in 2021.", fontsize=10.5, color="#555555", va="top")
+fig.subplots_adjust(left=0.01, right=0.89, top=0.88, bottom=0.01, wspace=0.03, hspace=0.1)
+fig.savefig(CHARTS / "8_europe_map.png", dpi=300)
+plt.close(fig)
+print("4.6 Chart saved: 8_europe_map.png")
