@@ -24,7 +24,7 @@ The task list with owners and deadlines is [`docs/TASKS.md`](docs/TASKS.md).
 
 | Phase | What | Owner | Status |
 |---|---|---|---|
-| 1 | Setup, download, migration scope | A | not started |
+| 1 | Setup, download, migration scope | A | built; scope rule decided (16 Dec); hand check to do |
 | 2 | Shared tables (positions, matrices) | A | not started |
 | 3 | Notebooks Q1–Q3 | B | not started |
 | 4 | Direction labels + forecast (Q4) | C | not started |
@@ -45,8 +45,8 @@ The two tables that matter most:
 - `member_votes`: one row per MEP per vote, with the MEP's country, group and position **on that
   day**. About 850 MB uncompressed: never load it whole if you only need migration votes.
 
-Migration votes are selected from their OEIL subjects and EuroVoc concepts (rule in
-`docs/PLAN.md` 2.4 C). The vote `result`, amendment authors and amendment links exist
+A vote is a migration vote if it has a migration OEIL subject, or a migration EuroVoc concept
+together with a migration word in its title (rule in `docs/PLAN.md` 2.4 C). The vote `result`, amendment authors and amendment links exist
 **only from January 2024 onward**.
 
 `data/raw/` is never committed. `data/raw/DOWNLOADED.txt` records the download date.
@@ -94,19 +94,40 @@ VS Code picks up `.venv` automatically (`.vscode/settings.json`). If not: `Ctrl+
 
 ## Run everything
 
-Available after phase 1. Each step is one command and rebuilds its outputs from scratch.
+Run from the repo root with the venv active. Each step rebuilds its outputs from scratch.
 
 | Step | Command | Output |
 |---|---|---|
 | Download + build all tables | `make data` | `data/raw/`, `data/processed/` |
-| Run the notebooks | `make analysis` | figures in `docs/poster/` |
-| Start the dashboard | `make app` | Streamlit on http://localhost:8501 |
+| Run the notebooks (phase 3+) | `make analysis` | figures in `docs/poster/` |
+| Start the dashboard (phase 5) | `make app` | Streamlit on http://localhost:8501 |
+| Delete built data | `make clean` | keeps `data/manual/` |
 
-`make` is not installed on Windows by default. Each `make` target is also listed as a plain
-`python ...` command here once the scripts exist.
+Without `make` (Windows), run the same steps by hand, in this order:
 
-`preprocessing.py` is the first draft from Monday (term 10, three topics). It is replaced by the
-`src/` scripts in phase 1.
+```powershell
+python -m src.download   # ~1.5 min: 19 tables (~110 MB) into data/raw/, prints row counts
+python -m src.scope      # ~5 s: migration votes -> data/processed/mig_*.parquet, prints summary
+```
+
+| Script | Reads | Writes |
+|---|---|---|
+| `src/config.py` | – | shared rules: vote coding, term split, migration codes, events |
+| `src/download.py` | GitHub release | `data/raw/*.csv.gz`, `data/raw/DOWNLOADED.txt` |
+| `src/scope.py` | `data/raw/`, `data/manual/scope_exclusions.csv` | `mig_votes.parquet`, `mig_member_votes.parquet` |
+
+Load a table in a notebook: `pd.read_parquet("../data/processed/mig_votes.parquet")`.
+
+## Phase 1 results (release 2026-12-12, downloaded 15 Dec)
+
+- 25,962 votes and 18,417,130 MEP votes in the full dataset.
+- The first rule (OEIL **or** EuroVoc) kept 1,117 votes, too many: EuroVoc alone let in
+  whole budgets (127 votes on the 2026 budget), defence reports and human-rights resolutions.
+- The rule we use (16 Dec): OEIL, or EuroVoc with a title word. It selects **490** migration
+  votes: 93 main, 82 amendment, **383 in term 9** and **107 in term 10**, no budget votes.
+- All key votes (Asylum Pact 2024-04-10, safe third country, safe countries of origin, Return
+  Regulation) are in scope.
+- Absent MEPs: 7.2% of MEP votes in term 9, 15.2% in term 10.
 
 ## Repository layout (target, see `docs/PLAN.md` section 3)
 
@@ -114,7 +135,7 @@ Available after phase 1. Each step is one command and rebuilds its outputs from 
 docs/PLAN.md          the spec
 docs/TASKS.md         who does what, by when
 docs/poster/          poster figures (PNG, 300 dpi)
-src/                  config.py, download.py, scope.py, positions.py, matrix.py, amendments.py
+src/                  config.py, download.py, scope.py (done); positions.py, matrix.py, amendments.py (next)
 notebooks/            10_eda, 20_group_vs_country, 30_blocs_pca, 40_time_events, 50_forecast
 app/app.py            Streamlit dashboard
 data/raw/             HowTheyVote CSVs (not in git)

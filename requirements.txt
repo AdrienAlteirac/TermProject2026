@@ -1,4 +1,4 @@
-# Tested on Windows 11 with Python 3.14 (64-bit), 14 Dec 2026.
+# Tested with Python 3.14 (64-bit) on Windows 11 (14 Dec 2026) and Linux (15 Dec 2026).
 # Install inside the project venv:  python -m pip install -r requirements.txt
 
 # Data loading and wrangling
@@ -25,3 +25,4 @@ streamlit==1.68.0
 
 # Jupyter notebooks inside VS Code
 ipykernel==7.4.0
+nbconvert==7.18.0   # runs the notebooks from the command line (make analysis)

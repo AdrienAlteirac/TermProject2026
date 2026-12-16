@@ -24,12 +24,13 @@ Each phase ends with a check: show the results, agree, then move on.
 
 ### Phase 1: setup and data (A) — critical path, nothing else can start without it
 
-- [ ] Repo structure from PLAN.md section 3, `.gitignore`, `requirements.txt`, `Makefile`
+- [x] Repo structure from PLAN.md section 3, `.gitignore`, `requirements.txt`, `Makefile`
   (add `nbconvert` so `make analysis` can run the notebooks)
-- [ ] `src/download.py`: all tables into `data/raw/`, row count per table, `DOWNLOADED.txt`
-- [ ] Compare real columns with PLAN.md section 2.1, list every difference, update PLAN.md
-- [ ] `src/scope.py`: migration rule (PLAN.md 2.4) → `mig_votes`, `mig_member_votes`
-- [ ] Print: total migration votes, main votes, votes per term, votes per year
+- [x] `src/download.py`: all tables into `data/raw/`, row count per table, `DOWNLOADED.txt`
+- [x] Compare real columns with PLAN.md section 2.1, list every difference, update PLAN.md
+- [x] `src/scope.py`: migration rule (PLAN.md 2.4) → `mig_votes`, `mig_member_votes`
+- [x] Print: total migration votes, main votes, votes per term, votes per year
+- [x] Decide the scope rule: OEIL, or EuroVoc with a title word (16 Dec, issue #2)
 - [ ] Hand-check the 30 matched titles least likely to be about migration (A + B);
   rejected ones go to `data/manual/scope_exclusions.csv`
 
