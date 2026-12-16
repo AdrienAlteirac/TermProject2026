@@ -25,8 +25,8 @@ The task list with owners and deadlines is [`docs/TASKS.md`](docs/TASKS.md).
 | Phase | What | Owner | Status |
 |---|---|---|---|
 | 1 | Setup, download, migration scope | A | built; scope rule decided (16 Dec); hand check to do |
-| 2 | Shared tables (positions, matrices) | A | positions + defections built; matrices (Q2) not started |
-| 3 | Notebooks Q1–Q3 | B | **Q1 done** (`notebooks/20_group_vs_country.ipynb`); Q2 drafted on branch `q2-voting-camps`; Q3 not started |
+| 2 | Shared tables (positions, matrices) | A | done (the Q2 matrices are built inside the Q2 notebook) |
+| 3 | Notebooks Q1–Q3 | B | **Q1 done** (`20_group_vs_country`), **Q2 done** (`30_blocs_pca`, Adrien); Q3 not started |
 | 4 | Direction labels + forecast (Q4) | C | not started |
 | 5 | Streamlit dashboard | C | not started |
 
@@ -121,6 +121,7 @@ not find pandas/pyarrow.
 | `src/scope.py` | `data/raw/`, `data/manual/scope_exclusions.csv` | `mig_votes.parquet`, `mig_member_votes.parquet` |
 | `src/positions.py` | `mig_member_votes.parquet`, `national_parties` | `group_positions`, `country_positions`, `party_positions`, `defections` (.parquet) |
 | `notebooks/20_group_vs_country.ipynb` | the tables above, country shapes | Q1 figures `docs/poster/q1_*.png` (incl. a map of Europe) |
+| `notebooks/30_blocs_pca.ipynb` | `mig_votes`, `mig_member_votes`, `members` | Q2 figures `docs/poster/q2_*.png`, `q2_matrix_t*`, `q2_map_t*` |
 
 Load a table in a notebook: `pd.read_parquet("../data/processed/mig_votes.parquet")`.
 
@@ -150,6 +151,19 @@ On migration, MEPs vote with their **political group, not their country**.
 It holds on main votes only and with non-attached MEPs put back (notebook, section 5).
 Two data fixes in `src/config.py`: "Independent" pseudo-parties count as no party, and the
 old code `GUE_NGL_1995_0` (1 vote) is merged into The Left.
+
+## Q2 results: voting camps (Adrien, 16 Dec)
+
+A PCA map of MEPs from their migration votes, then k-means camps (number of camps chosen by
+silhouette): 2 camps in 2019–2024, 3 since 2024 (the EPP forms its own camp in the middle).
+
+| How often we guess an MEP's camp right (NI left out) | 2019–2024 | 2024–now |
+|---|---|---|
+| knowing nothing (biggest camp) | 78% | 42% |
+| knowing the MEP's country | 79% | 49% |
+| knowing the MEP's political group | 98% | 97% |
+
+Same answer as Q1: camps follow political groups, not countries.
 
 ## Repository layout (target, see `docs/PLAN.md` section 3)
 
