@@ -746,3 +746,142 @@ fig.tight_layout(rect=(0, 0, 1, 0.9), w_pad=4)
 fig.savefig(CHARTS / "9_agreement_heatmap.png", dpi=300)
 plt.close(fig)
 print("4.7 Chart saved: 9_agreement_heatmap.png")
+
+# =============================================================================
+# PART 5: THE STORY - DID THE WAR IN UKRAINE CHANGE THE CAMPS ON MIGRATION?
+# =============================================================================
+
+# %% 5.1 The fact we start from: Parliament was united to help Ukrainian refugees
+WAR_START = pd.Timestamp("2022-02-24")
+UKRAINE_VOTES = {  # vote id: short name (final votes, found in votes.csv)
+    141201: "CARE: EU funds for\nrefugees (Mar 2022)",
+    141207: "Asylum fund made flexible\nfor Ukraine (Mar 2022)",
+    146304: "Budget for reception of\npeople fleeing Ukraine (Jun 2022)",
+}
+all_votes = pd.read_csv(RAW / "votes.csv", usecols=["id", "count_for", "count_against",
+                                                    "count_abstention"]).set_index("id")
+ukraine = all_votes.loc[list(UKRAINE_VOTES)]
+print("\n5.1 Votes to help Ukrainian refugees (FOR / AGAINST / ABSTAIN)")
+for vote_id, name in UKRAINE_VOTES.items():
+    r = ukraine.loc[vote_id]
+    print(f"  {name.replace(chr(10), ' ')}: {r['count_for']} / {r['count_against']} / {r['count_abstention']}")
+
+# %% 5.2 Same MEPs (term 9), migration votes before and after 24 February 2022
+# For each vote: the choice of each group's majority (as in 4.3). Then, for some pairs of groups,
+# the share of votes where they made the same choice, before and after the war.
+PAIRS = [("SD", "RENEW"), ("EPP", "RENEW"), ("EPP", "SD"), ("EPP", "ECR"), ("EPP", "ID"),
+         ("ECR", "ID")]
+t9 = mv[(mv["term"] == 9) & mv["value"].notna()].merge(
+    mig_votes[["id", "timestamp"]].rename(columns={"id": "vote_id"}), on="vote_id")
+t9["period"] = (t9["timestamp"] >= WAR_START).map({False: "before", True: "after"})
+choice9 = t9.groupby(["period", "vote_id", "group_code"])["value"].agg(
+    lambda s: s.value_counts().index[0]).unstack()
+together = pd.DataFrame({
+    period: {f"{GROUPS[a][0]} + {GROUPS[b][0]}":
+             (choice9.loc[period][a] == choice9.loc[period][b]).mean() * 100 for a, b in PAIRS}
+    for period in ("before", "after")})
+n_before, n_after = (len(choice9.loc[p]) for p in ("before", "after"))
+print(f"\n5.2 Agreement between groups, term 9, before ({n_before} votes) and after "
+      f"({n_after} votes) the war\n{together.round(0).to_string()}")
+
+# %% 5.3 Zoom on Poland: the final votes on the Asylum Pact (10 April 2024)
+pact = mig_votes[(mig_votes["timestamp"].dt.date == pd.Timestamp("2024-04-10").date())]
+pact = votes.set_index("id").loc[pact["id"]]
+PACT_WORDS = ("protection|crisis|return border|Screening|Eurodac|Resettlement|qualification|"
+              "reception|Asylum and migration management")
+main_votes = pd.read_csv(RAW / "votes.csv", usecols=["id", "is_main"]).set_index("id")["is_main"]
+pact_ids = [i for i in pact.index if main_votes[i] and
+            pd.Series(pact.loc[i, "display_title"]).str.contains(PACT_WORDS, case=False).iloc[0]]
+cast = mv[mv["vote_id"].isin(pact_ids) & mv["value"].notna()]
+said_for = cast["position"].eq("FOR")
+BARS = [  # (label, which MEPs)
+    ("EPP, all countries", cast["group_code"] == "EPP"),
+    ("EPP, Germany", (cast["group_code"] == "EPP") & (cast["country_code"] == "DEU")),
+    ("EPP, Poland (PO, Tusk's party)", (cast["group_code"] == "EPP") & (cast["country_code"] == "POL")),
+    ("S&D, all countries", cast["group_code"] == "SD"),
+    ("S&D, Poland", (cast["group_code"] == "SD") & (cast["country_code"] == "POL")),
+    ("ECR, all countries", cast["group_code"] == "ECR"),
+    ("ECR, Poland (PiS)", (cast["group_code"] == "ECR") & (cast["country_code"] == "POL")),
+]
+pact_for = pd.Series({label: said_for[rows].mean() * 100 for label, rows in BARS})
+print(f"\n5.3 Asylum Pact, {len(pact_ids)} final votes on 10 April 2024: % of FOR\n"
+      f"{pact_for.round(0).to_string()}")
+
+# %% 5.4 Chart: the story in 3 boxes
+fig, axes = plt.subplots(1, 3, figsize=(19, 6.8), width_ratios=[0.9, 1, 1.1])
+
+ax = axes[0]   # 1. The fact
+names = list(UKRAINE_VOTES.values())[::-1]
+rows = ukraine.loc[list(UKRAINE_VOTES)[::-1]]
+ax.barh(range(3), rows["count_for"], color=BLUE, height=0.6, label="FOR")
+ax.barh(range(3), rows["count_against"], left=rows["count_for"], color="#e3344c", height=0.6,
+        label="AGAINST")
+for y, (n_for, n_against) in enumerate(zip(rows["count_for"], rows["count_against"])):
+    ax.text(n_for / 2, y, f"{n_for} FOR", ha="center", va="center", color="white",
+            fontsize=12, fontweight="bold")
+    ax.text(n_for + n_against + 8, y, f"{n_against} against", va="center", fontsize=10.5,
+            color=INK)
+ax.set_yticks(range(3), names, fontsize=10.5)
+ax.set_xlim(0, 700)
+ax.set_xticks([])
+ax.spines[:].set_visible(False)
+ax.tick_params(length=0)
+ax.set_title("1. The fact: after the invasion, Parliament\nvotes almost unanimously to help "
+             "Ukrainian refugees", fontsize=12, loc="left")
+
+ax = axes[1]   # 2. The question, answered with our tool
+labels = list(together.index)[::-1]
+for y, label in enumerate(labels):
+    before, after = together.loc[label, "before"], together.loc[label, "after"]
+    ax.annotate("", xy=(after, y), xytext=(before, y),
+                arrowprops=dict(arrowstyle="-|>", color="#999999", linewidth=1.5,
+                                shrinkA=6, shrinkB=6))
+    ax.scatter(before, y, s=80, color=GRAY, zorder=2)
+    ax.scatter(after, y, s=80, color="#f47230" if after < before else BLUE, zorder=2)
+    ax.text(max(before, after) + 3, y, f"{before:.0f}% → {after:.0f}%", ha="left", va="center",
+            fontsize=10.5, color=INK)
+ax.set_yticks(range(len(labels)), labels, fontsize=11)
+ax.set_xlim(30, 118)
+ax.set_xticks([40, 60, 80, 100], ["40%", "60%", "80%", "100%"])
+ax.grid(axis="x", color="#e1e0d9", linewidth=0.8)
+ax.set_axisbelow(True)
+ax.spines[:].set_visible(False)
+ax.tick_params(length=0)
+ax.set_xlabel("% of migration votes where the two groups' majorities agree")
+ax.set_title(f"2. On migration law, each camp closes ranks\nSame MEPs (term 9): {n_before} votes "
+             f"before vs {n_after} after the war", fontsize=12, loc="left")
+ax.legend(handles=[plt.Line2D([], [], marker="o", linestyle="", color=GRAY, markersize=8,
+                              label="Before 24 Feb 2022"),
+                   plt.Line2D([], [], marker="o", linestyle="", color=BLUE, markersize=8,
+                              label="After: closer"),
+                   plt.Line2D([], [], marker="o", linestyle="", color="#f47230", markersize=8,
+                              label="After: further apart")],
+          loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, frameon=False, fontsize=10)
+
+ax = axes[2]   # 3. Zoom on the country that hosted the most Ukrainians
+labels = list(pact_for.index)[::-1]
+# Red = Polish MEPs who voted very differently from their own group
+colours = ["#e3344c" if label.startswith("EPP, Poland") else
+           "#8f8e86" if "Poland" in label else GRAY for label in labels]
+ax.barh(range(len(labels)), pact_for[labels], color=colours, height=0.62)
+for y, label in enumerate(labels):
+    ax.text(pact_for[label] + 1.5, y, f"{pact_for[label]:.0f}%", va="center", fontsize=11)
+ax.set_yticks(range(len(labels)), labels, fontsize=11)
+ax.set_xlim(0, 110)
+ax.set_xticks([])
+ax.spines[:].set_visible(False)
+ax.tick_params(length=0)
+ax.set_title("3. Poland hosted the most Ukrainians.\nIts EPP votes against the EU Asylum Pact\n"
+             f"(10 Apr 2024, % of FOR on its {len(pact_ids)} final votes)",
+             fontsize=12, loc="left")
+
+fig.suptitle("Helping Ukrainian refugees united Parliament, but it did not soften the camps "
+             "on migration", x=0.01, ha="left", fontsize=17, fontweight="bold")
+fig.text(0.01, 0.925, "Box 2: after the war S&D and Renew agree on 99% of the votes, ECR and ID "
+         "on 83%. The centre and the right did not move closer.\nBox 3: the Polish EPP voted "
+         "against the Pact (3% FOR) while the rest of the EPP voted for it: on this law, country "
+         "beat group.", fontsize=11, color="#555555", va="top")
+fig.tight_layout(rect=(0, 0, 1, 0.86), w_pad=3)
+fig.savefig(CHARTS / "10_story_ukraine_war.png", dpi=300)
+plt.close(fig)
+print("5.4 Chart saved: 10_story_ukraine_war.png")
