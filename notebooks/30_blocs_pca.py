@@ -147,7 +147,6 @@ print("\n1.4 Chart saved: Q2_Charts/1_presence.png")
 # %% 2.1 Fill the empty cells, then squeeze the table into 2 numbers per MEP
 maps = {}    # term -> position of each MEP on the map (pc1 = left-right, pc2 = up-down)
 pcas = {}    # term -> the fitted PCA, to know how much information the map keeps
-weights = {} # term -> weight of every vote on axis 1 and axis 2 (what moves an MEP on the map)
 
 print("\n2.1 PCA")
 for term in (9, 10):
@@ -164,7 +163,6 @@ for term in (9, 10):
     # The sign of a PCA axis is arbitrary. We flip axis 1 so that the GUE/NGL group (The Left)
     # is on the left side of both maps. It changes nothing except how easy it is to read.
     # Same idea for axis 2: we flip it so that the EPP is in the upper half of both maps.
-    # When we flip an axis, we also flip the weights of the votes, so they stay consistent.
     signs = [1, 1]
     left_group = (infos[term]["group_code"] == "GUE_NGL").to_numpy()
     if points[left_group, 0].mean() > 0:
@@ -173,12 +171,6 @@ for term in (9, 10):
     if points[epp, 1].mean() < 0:
         signs[1] = -1
     points[:, :2] *= signs
-
-    # The weight of each vote: an MEP's place on axis 1 is (roughly) the sum over all votes of
-    #   weight of the vote x (how the MEP voted, +1 FOR / -1 AGAINST / 0 ABSTAIN, minus the average)
-    # So a vote with a big positive weight pushes the MEPs who voted FOR it to the right (or up).
-    weights[term] = pd.DataFrame({"axis1": pca.components_[0] * signs[0],
-                                  "axis2": pca.components_[1] * signs[1]}, index=matrix.columns)
 
     maps[term] = infos[term].assign(pc1=points[:, 0], pc2=points[:, 1])
     pcas[term] = pca
@@ -322,104 +314,6 @@ for term in (9, 10):
     print(f"  {TERM_NAMES[term]}: any two {mean_distance(m):.1f}, "
           f"same country {mean_distance(m, 'country_code'):.1f}, "
           f"same group {mean_distance(m, 'group_code'):.1f}")
-
-# %% 2.5 What do the two axes mean?
-# The % on each axis: imagine we measure how different all MEPs are from each other, over all
-# the votes at once (statistically: the total "variance" of the big table). Axis 1 is the single
-# direction that captures the biggest part of these differences; its % is that part.
-# Axis 2 captures the biggest part of what is left, and so on. The % of all axes add up to 100%.
-#
-# Which votes push an MEP right or left? Each vote has a weight on each axis (see 2.1).
-# To read the weights in plain words we split the votes in two halves:
-#   - "push right" votes: the half of the votes with the biggest positive weights on axis 1
-#   - "push left" votes:  the half with the biggest negative weights
-# and we look at how often each group voted FOR in each half. Same thing for axis 2 (up / down).
-N_AXES_SHOWN = 6
-
-
-def for_rate_by_side(term, axis):
-    """For each group: % of FOR among its MEPs, on the votes that push + and on those that push -."""
-    matrix, info, w = matrices[term], infos[term], weights[term][axis]
-    strong = w.abs() >= w.abs().median()            # we keep the half of the votes that matter most
-    plus, minus = w.index[strong & (w > 0)], w.index[strong & (w < 0)]
-    said_for = (matrix == 1).groupby(info["group_code"]).sum()
-    took_part = matrix.notna().groupby(info["group_code"]).sum()
-    rate = said_for / took_part * 100
-    return pd.DataFrame({"plus": rate[plus].mean(axis=1), "minus": rate[minus].mean(axis=1)}), \
-        len(plus), len(minus)
-
-
-print("\n2.5 What the axes mean: % of FOR of each group on the votes that push one way or the other")
-PLUS, MINUS = "#f47230", "#257de0"
-fig, axes = plt.subplots(2, 3, figsize=(16, 10), width_ratios=[0.8, 1, 1])
-for row, term in zip(axes, (9, 10)):
-    # Left box: the % kept by each axis
-    ax = row[0]
-    share = pcas[term].explained_variance_ratio_[:N_AXES_SHOWN] * 100
-    ax.bar(range(1, N_AXES_SHOWN + 1), share, color=[BLUE, BLUE] + [GRAY] * (N_AXES_SHOWN - 2),
-           width=0.7)
-    for x, value in enumerate(share, start=1):
-        ax.text(x, value + 1, f"{value:.0f}%", ha="center", fontsize=11, color=INK)
-    ax.set_xticks(range(1, N_AXES_SHOWN + 1), [f"Axis {i}" for i in range(1, N_AXES_SHOWN + 1)],
-                  fontsize=9.5)
-    ax.set_yticks([])
-    ax.set_ylim(0, 75)
-    ax.spines[:].set_visible(False)
-    ax.tick_params(length=0)
-    ax.set_title(f"{TERM_NAMES[term]}\nShare of the differences kept by each axis",
-                 fontsize=11.5, loc="left")
-
-    # Middle and right boxes: who says FOR on the votes that push each way
-    for ax, axis, (word_plus, word_minus) in zip(
-            row[1:], ("axis1", "axis2"), (("right", "left"), ("up", "down"))):
-        rates, n_plus, n_minus = for_rate_by_side(term, axis)
-        codes = [g for g in GROUPS if g in rates.index and g != "NI"][::-1]
-        rates = rates.loc[codes]
-        for y, code in enumerate(codes):
-            ax.plot([rates.loc[code, "minus"], rates.loc[code, "plus"]], [y, y], color="#d6d5cd",
-                    linewidth=2.5, zorder=1)
-        ax.scatter(rates["plus"], range(len(codes)), s=90, color=PLUS, zorder=2,
-                   edgecolor="white", linewidth=1,
-                   label=f"Votes that push {word_plus} ({n_plus} votes)")
-        ax.scatter(rates["minus"], range(len(codes)), s=90, color=MINUS, zorder=2,
-                   edgecolor="white", linewidth=1,
-                   label=f"Votes that push {word_minus} ({n_minus} votes)")
-        ax.set_yticks(range(len(codes)), [GROUPS[g][0] for g in codes], fontsize=11)
-        ax.set_xlim(-3, 103)
-        ax.set_xticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
-        ax.grid(axis="x", color="#e1e0d9", linewidth=0.8)
-        ax.set_axisbelow(True)
-        ax.spines[:].set_visible(False)
-        ax.tick_params(length=0)
-        ax.set_xlabel("Share of the group's MEPs who voted FOR")
-        number = axis[-1]
-        ax.set_title(f"Axis {number}: who votes FOR the votes that push {word_plus} / {word_minus}",
-                     fontsize=11.5, loc="left")
-        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2, frameon=False,
-                  fontsize=9.5, handletextpad=0.2, columnspacing=1)
-        print(f"  {TERM_NAMES[term]}, axis {number} (% FOR on '{word_plus}' / '{word_minus}' votes): "
-              + ", ".join(f"{GROUPS[g][0]} {rates.loc[g, 'plus']:.0f}/{rates.loc[g, 'minus']:.0f}"
-                          for g in codes[::-1]))
-
-fig.suptitle("Axis 1 = does the right or the left support the vote? "
-             "Axis 2 = does the EPP (with Renew) support it?", x=0.01, ha="left", fontsize=16, fontweight="bold")
-fig.text(0.01, 0.94, "Voting FOR a vote that pushes right moves an MEP to the right of the map. "
-         "Example: in term 10, ECR, PfE and EPP vote FOR almost all the votes that push right, "
-         "the Left, Greens and S&D almost none.", fontsize=11, color="#555555")
-fig.tight_layout(rect=(0, 0, 1, 0.93), h_pad=3)
-fig.savefig(CHARTS / "7_what_the_axes_mean.png", dpi=300)
-plt.close(fig)
-
-# The 3 votes with the biggest weight on each side of each axis, to quote on the poster
-titles = votes.set_index("id")["display_title"]
-for term in (9, 10):
-    for axis in ("axis1", "axis2"):
-        w = weights[term][axis].sort_values()
-        for side, ids in (("-", w.index[:3]), ("+", w.index[::-1][:3])):
-            for vote_id in ids:
-                print(f"    {TERM_NAMES[term]} {axis} {side} weight {w[vote_id]:+.3f}: "
-                      f"vote {vote_id}, {titles[int(vote_id)][:80]}")
-print("2.5 Chart saved: 7_what_the_axes_mean.png")
 
 # =============================================================================
 # PART 3: FIND THE CAMPS (K-MEANS)
@@ -620,3 +514,102 @@ fig.tight_layout(rect=(0, 0, 1, 0.98))
 fig.savefig(CHARTS / "6_group_or_country.png", dpi=300)
 plt.close(fig)
 print("\n4.4 Chart saved: 6_group_or_country.png")
+
+# %% 4.5 Do the regions of Europe vote differently?
+# We group the countries in 4 regions. Then we ask two questions:
+#   A. Does each region send its MEPs to the same camps? (left box)
+#   B. Inside one political group, do MEPs from different regions sit at different places on
+#      axis 1 (left-right)? (right box) If the dots of one group are on top of each other,
+#      region changes nothing once we know the group.
+REGIONS = {  # region: countries (ISO codes)
+    "North": ["DNK", "SWE", "FIN"],
+    "West": ["DEU", "FRA", "BEL", "NLD", "LUX", "AUT", "IRL", "GBR"],
+    "South": ["ITA", "ESP", "PRT", "GRC", "CYP", "MLT"],
+    "Central & East": ["POL", "CZE", "SVK", "HUN", "ROU", "BGR", "HRV", "SVN", "EST", "LVA", "LTU"],
+}
+REGION_OF = {country: region for region, countries in REGIONS.items() for country in countries}
+REGION_COLOURS = {"North": "#6a4ce2", "West": "#257de0", "South": "#f2a600",
+                  "Central & East": "#e3344c"}
+REGION_MARKERS = {"North": "o", "West": "s", "South": "D", "Central & East": "^"}
+MIN_MEPS = 5   # we only draw a region dot for a group when it has at least 5 MEPs there
+
+print("\n4.5 Regions")
+fig, axes = plt.subplots(2, 2, figsize=(16, 11), width_ratios=[1, 1.15])
+for row, term in zip(axes, (9, 10)):
+    m = maps[term].assign(region=maps[term]["country_code"].map(REGION_OF))
+    assert m["region"].notna().all(), "a country has no region"
+    k = best_k[term]
+    names_k = CAMP_NAMES.get((term, k), [f"Camp {i + 1}" for i in range(k)])
+    colours = CAMP_COLOURS.get((term, k), OTHER_COLOURS)
+
+    # A. Share of each region's MEPs in each camp
+    ax = row[0]
+    regions = list(REGIONS)[::-1]
+    share = pd.crosstab(m["region"], m["camp"], normalize="index").loc[regions] * 100
+    left = pd.Series(0.0, index=regions)
+    for i in range(k):
+        ax.barh(range(len(regions)), share[i], left=left, height=0.68, color=colours[i],
+                edgecolor="white", linewidth=1.5, label=names_k[i])
+        for y, (start, width) in enumerate(zip(left, share[i])):
+            if width >= 7:
+                ax.text(start + width / 2, y, f"{width:.0f}%", ha="center", va="center",
+                        fontsize=10, color="white", fontweight="bold")
+        left += share[i]
+    sizes = m["region"].value_counts()
+    ax.set_yticks(range(len(regions)), [f"{r} ({sizes[r]})" for r in regions], fontsize=11)
+    ax.set_xlim(0, 100)
+    ax.set_xticks([])
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0)
+    ax.set_title(f"{TERM_NAMES[term]}\nA. Share of each region's MEPs in each camp",
+                 fontsize=12, loc="left")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=k, frameon=False,
+              fontsize=10, handletextpad=0.3, columnspacing=1.2)
+    print(f"  {TERM_NAMES[term]}, % of each region's MEPs per camp:\n"
+          + share.round(0).rename(columns=dict(enumerate(names_k))).to_string())
+
+    # B. Average place on axis 1 of each region, inside each group
+    ax = row[1]
+    codes = [g for g in GROUPS if g in set(m["group_code"]) and g != "NI"][::-1]
+    place = m.groupby(["group_code", "region"])["pc1"].agg(["mean", "size"])
+    for y, code in enumerate(codes):
+        ax.axhline(y, color="#eeede8", linewidth=6, zorder=0)
+        for region in REGIONS:
+            if (code, region) in place.index and place.loc[(code, region), "size"] >= MIN_MEPS:
+                ax.scatter(place.loc[(code, region), "mean"], y, s=80, zorder=2,
+                           color=REGION_COLOURS[region], marker=REGION_MARKERS[region],
+                           edgecolor="white", linewidth=0.8, alpha=0.9)
+    ax.set_yticks(range(len(codes)), [GROUPS[g][0] for g in codes], fontsize=11)
+    ax.set_xlabel("Average place on axis 1 of the map   (← left          right →)")
+    ax.set_xticks([])
+    ax.axvline(0, color="#e1e0d9", linewidth=0.8, zorder=0)
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0)
+    ax.set_title("B. Inside each group: average place of its MEPs from each region",
+                 fontsize=12, loc="left")
+    dots = [plt.Line2D([], [], marker=REGION_MARKERS[r], linestyle="", markersize=9,
+                       color=REGION_COLOURS[r], label=r) for r in REGIONS]
+    # The one clear exception: S&D MEPs from the North (Danish Social Democrats in particular)
+    if ("SD", "North") in place.index:
+        ax.annotate("S&D from the North:\nmore to the right", (place.loc[("SD", "North"), "mean"],
+                    codes.index("SD")), xytext=(14, 14), textcoords="offset points", fontsize=9.5,
+                    color="#555555", arrowprops=dict(arrowstyle="-", color="#999999", linewidth=0.8))
+    ax.legend(handles=dots, loc="upper center", bbox_to_anchor=(0.5, -0.07), ncol=4,
+              frameon=False, fontsize=10, handletextpad=0.2, columnspacing=1.2)
+
+    # How far apart are the regions inside a group, compared with the distance between groups?
+    spread = place[place["size"] >= MIN_MEPS].groupby("group_code")["mean"].agg(lambda s: s.max() - s.min())
+    print(f"  {TERM_NAMES[term]}: gap between regions inside a group (axis 1): "
+          + ", ".join(f"{GROUPS[g][0]} {spread[g]:.1f}" for g in codes[::-1] if g in spread.index)
+          + f". Gap between The Left and the most right group: "
+          f"{m.groupby('group_code')['pc1'].mean().drop('NI').agg(lambda s: s.max() - s.min()):.1f}")
+
+fig.suptitle("Regions differ because they elect different groups, not because their MEPs vote "
+             "differently", x=0.01, ha="left", fontsize=16, fontweight="bold")
+fig.text(0.01, 0.94, "Regions: North = Denmark, Sweden, Finland. West = Germany, France, Benelux, "
+         "Austria, Ireland. South = Italy, Spain, Portugal, Greece, Cyprus, Malta. "
+         "Central & East = the 11 others.", fontsize=10.5, color="#555555")
+fig.tight_layout(rect=(0, 0, 1, 0.935), h_pad=4)
+fig.savefig(CHARTS / "7_regions.png", dpi=300)
+plt.close(fig)
+print("4.5 Chart saved: 7_regions.png")
