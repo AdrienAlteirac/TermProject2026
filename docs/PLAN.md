@@ -19,7 +19,7 @@ Anything not tagged is project logistics or a direct consequence of the question
 |---|---|---|
 | Q1 | Group or country? When MEPs break from their group, do they follow their national party or their country? | `20_group_vs_country` |
 | Q2 | Which camps form? Do MEPs cluster by group or by geography? | `30_blocs_pca` |
-| Q3 | Do events change it? Ukraine (Feb 2022), Asylum Pact (Apr 2024), 2024 election | `40_time_events` |
+| Q3 | Did the Ukraine invasion (Feb 2022) change it? The 2024 election is shown as the second line | `40_time_events` |
 | Q4 | Forecast: which groups back a migration amendment, and does it pass? | `50_forecast` |
 
 Explain first, predict second: Q1–Q3 are the core, Q4 is a bonus built on them.
@@ -213,12 +213,11 @@ Three choices made while building it (16 Dec, `src/config.py`):
 Main Q1 number: share of defections in each type. Plus the classic comparison: mean AI of groups
 vs mean AI of countries on migration votes.
 
-**G. Events** [PROPOSED list, dates to confirm from the data where possible]
+**G. Events** [DECIDED 16 Dec: only two events, to keep one story]
 
 | Date | Event | Source of the date |
 |---|---|---|
 | 2022-02-24 | Russia invades Ukraine | public fact |
-| 2024-04-10 | Asylum and Migration Pact adopted | [CHECKED] in `votes`: main votes on crisis, asylum and migration management, screening, Eurodac, return border procedure, qualification, reception, all on this day |
 | 2024-06-09 | EU election (last day of voting) | public fact |
 | 2024-07-16 | Term 10 starts | dataset, B above |
 
@@ -291,27 +290,44 @@ leave their group.
    higher ARI with groups → camps follow groups; higher with countries → geography.
 Figure: MEP map coloured by group, one panel per term.
 
-**40_time_events (Q3)**
-1. Group AI and country AI per quarter, with event lines (2.4 G).
-2. Inside term 9: mean group AI before vs after 2022-02-24, with a 95% bootstrap confidence
-   interval over votes [PROPOSED].
-3. Same comparison for the group-vs-country gap.
-Caveat: the mix of votes changes over time (more amendments in some periods).
-Figure: timeline with event lines.
+**40_time_events (Q3)** [BUILT 16 Dec, from Hanane's work]
+1. Group AI and country AI per half-year (one vote = one observation), with the two event lines.
+2. Inside term 9: before vs after 2022-02-24 for windows of 6, 12, 18 months and the whole term;
+   95% bootstrap intervals resampling whole texts (`src/q3_temporal.py`).
+3. Checks: which texts are voted, placebo test at every quarter of term 9, break rate (Q1).
+Result: country AI 0.68 → 0.79 in the 12 months after, groups stable (~0.9); gone over the whole
+term (0.72 → 0.70). Described as a temporary convergence, not as caused by the invasion.
+Figures: `q3_timeline.png`, `q3_ukraine_before_after.png`.
 
-**50_forecast (Q4)** [PROPOSED details]
-- Data: migration amendment votes from 2024-01-15 (`amendments` + labels). Only labelled rows.
-- Targets: (a) `adopted` (result = ADOPTED); (b) per group, `group_supports` (group position = FOR),
-  with one row per amendment × group.
-- Inputs: direction, author type, author group(s), "author group = this group" (for b), the
-  group (for b), term. **Never**: vote counts, group positions, `groups_required_for_majority`,
-  `result` — they are the answer.
-- Split by time: oldest 70% of votes train, newest 30% test. No random split.
+**50_forecast (Q4)** [PROPOSED 16 Dec, after checking the data: team to approve]
+
+*Data check (release 2026-12-12).* Authors and results exist only from 2024-01-15. Migration-only
+gives **82 amendment votes** (22 adopted), and **69 of them come from two resolutions voted on
+17 Sept 2026** (Ceuta hybrid attacks: 55, narco-trafficking: 14). Too few, and too concentrated, to
+train and test a model on. **All topics** since 2024-01-15 give **4,534 amendment votes with a group
+author** (15.1% adopted), 78 of them on migration.
+
+- Data: all amendment votes since 2024-01-15 with a group author (`amendment_authors_votes`);
+  a `migration` flag marks our 490-vote scope.
+- Targets: (a) `adopted` (result = ADOPTED); (b) per group, `group_supports` (that group's
+  position = FOR), one row per amendment × group.
+- Inputs: author group(s), number of author groups, author type, term, `migration` flag; for (b)
+  also the voting group and "voting group = author group". **Never**: vote counts, group positions,
+  `groups_required_for_majority`, `result` — they are the answer.
+- Split by time: oldest 70% train, newest 30% test (the test starts 2026-04-28 and holds 65 of
+  the migration amendments). No random split.
 - Models: majority-class baseline, decision tree (max depth 3), logistic regression.
-- Metrics: accuracy and macro F1 on the test set. The tree is drawn on the poster.
-- Risk: if few amendments are labelled, results are reported with their sample size and kept modest.
+- Metrics: accuracy **and** macro F1 on the test set, overall and on the migration amendments.
+  The baseline wins accuracy (85.7%: "always rejected"), so macro F1 is the fair score.
+- First check (not final): a depth-3 tree on author groups + term + migration flag gives macro F1
+  0.68 vs 0.46 for the baseline (accuracy 0.81 vs 0.86); on the 65 migration test amendments,
+  macro F1 0.71.
+- Direction labels: not a model input (they cannot be made for 4,534 amendments). Optional: the team
+  labels the 82 migration amendments by hand for one descriptive chart.
+- Poster (2–3 charts): (1) adoption rate by author group, term 9 vs term 10; (2) the decision tree;
+  (3) scores vs baseline, overall and migration-only.
 
-**Direction labels** [PROPOSED definitions]
+**Direction labels** [OPTIONAL, see Q4: descriptive only]
 - `restrictive`: makes entry, stay or asylum harder, or adds control, detention or returns.
 - `protective`: adds rights, safeguards, reception or legal routes.
 - `neutral`: technical, budgetary or procedural, or unclear.

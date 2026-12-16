@@ -54,7 +54,7 @@ of conclusion.
 - [ ] `10_eda`: what is in the migration data (votes per year, per term, main vs amendments)
 - [x] `20_group_vs_country`: defection types (Q1), 3 figures in `docs/poster/q1_*.png` (one is a map of Europe)
 - [x] `30_blocs_pca`: PCA + k-means, k chosen by silhouette, one plot per term (Q2, Adrien)
-- [ ] `40_time_events`: cohesion over time with event lines, before/after Feb 2022 in term 9 (Q3)
+- [x] `40_time_events`: cohesion over time, Ukraine invasion + 2024 election only, before/after Feb 2022 in term 9 (Q3, Hanane)
 
 ### Phase 4: forecast (C)
 

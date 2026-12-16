@@ -10,7 +10,7 @@ Team: Adrien, Hanane, Ali.
 |---|---|---|
 | Q1 | **Group or country?** When an MEP breaks from their group, do they follow their national party or their country? | Defection types per vote |
 | Q2 | **Which camps form?** Do MEPs cluster by group or by geography? | MEP × vote matrix → PCA → k-means (k chosen by silhouette) |
-| Q3 | **Do events change it?** Ukraine (Feb 2022), Asylum Pact (Apr 2024), 2024 election | Cohesion over time; before/after Feb 2022 inside term 9 |
+| Q3 | **Did the Ukraine invasion change it?** (the 2024 election as the second line) | Cohesion over time; before/after 24 Feb 2022 inside term 9 |
 | Q4 | **Forecast:** which groups back a migration amendment, and does it pass? | Baseline vs decision tree vs logistic regression, time-based split |
 
 Product: a pipeline anyone can rerun, four analysis notebooks, a forecast notebook, and a Streamlit
@@ -26,8 +26,8 @@ The task list with owners and deadlines is [`docs/TASKS.md`](docs/TASKS.md).
 |---|---|---|---|
 | 1 | Setup, download, migration scope | A | built; scope rule decided (16 Dec); hand check to do |
 | 2 | Shared tables (positions, matrices) | A | done (the Q2 matrices are built inside the Q2 notebook) |
-| 3 | Notebooks Q1–Q3 | B | **Q1 done** (`20_group_vs_country`), **Q2 done** (`30_blocs_pca`, Adrien); Q3 not started |
-| 4 | Direction labels + forecast (Q4) | C | not started |
+| 3 | Notebooks Q1–Q3 | B | **Q1 done** (`20_group_vs_country`), **Q2 done** (`30_blocs_pca`, Adrien), **Q3 done** (`40_time_events`, Hanane) |
+| 4 | Forecast (Q4) | C | plan updated after a data check (`docs/PLAN.md`, 50_forecast); not built |
 | 5 | Streamlit dashboard | C | not started |
 
 No result in this repo is final until it comes out of the scripts below. We do not quote numbers
@@ -164,6 +164,20 @@ silhouette): 2 camps in 2019–2024, 3 since 2024 (the EPP forms its own camp in
 | knowing the MEP's political group | 98% | 97% |
 
 Same answer as Q1: camps follow political groups, not countries.
+
+## Q3 results: the Ukraine invasion (Hanane, 16 Dec)
+
+Inside the same Parliament (term 9), before vs after 24 Feb 2022:
+
+| Mean Agreement Index | 12 months before | 12 months after | whole term: before → after |
+|---|---|---|---|
+| political groups | 0.89 | 0.91 | 0.89 → 0.90 |
+| countries | 0.68 | **0.79** | 0.72 → 0.70 |
+
+For about a year after the invasion, MEPs of the same country voted more alike, and fewer broke from
+their group (6.3% → 4.6%). Groups did not move. It faded by the end of the term, and after the 2024
+election countries are more divided than ever (0.58). Only 47 votes on 13 texts fall in the year after,
+and the placebo test finds clear changes at other dates too: a temporary convergence, not a proven effect.
 
 ## Repository layout (target, see `docs/PLAN.md` section 3)
 
