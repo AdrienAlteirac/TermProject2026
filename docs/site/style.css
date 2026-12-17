@@ -117,7 +117,8 @@ details p { font-size: 0.95rem; color: var(--ink-soft); }
 .verdict .figure { font-family: var(--display); font-weight: 400; font-size: clamp(3rem, 8vw, 5rem); line-height: 1; }
 .verdict .words { font-size: 1.1rem; max-width: 34ch; }
 
-table { border-collapse: collapse; margin-top: 0.8rem; font-size: 0.95rem; width: 100%; max-width: 640px; }
+.table-scroll { overflow-x: auto; }   /* a wide table scrolls inside its box on a phone */
+table { border-collapse: collapse; min-width: 460px; margin-top: 0.8rem; font-size: 0.95rem; width: 100%; max-width: 640px; }
 th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--line); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
@@ -156,7 +157,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* ---- Small screens: the hemicycle sticks to the top, steps scroll under it - */
 @media (max-width: 860px) {
   body { font-size: 16px; }
-  .stage { top: 52px; height: auto; z-index: 5; background: var(--paper); padding: 0.4rem 0 0.2rem; border-bottom: 1px solid var(--line); }
+  .stage { top: 52px; height: auto; z-index: 5; background: var(--paper); padding: 0.5rem 0.75rem 0.7rem; border-bottom: 1px solid var(--line); }
   #hemicycle { max-height: 34vh; }
   .stage-caption { min-height: 2.6em; font-size: 0.85rem; }
   .tour { display: flex; flex-direction: column-reverse; }
