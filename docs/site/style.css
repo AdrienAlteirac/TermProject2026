@@ -1,6 +1,6 @@
 /* Group or country? Styles for docs/index.html.
    Look: lavender paper, indigo ink, one "star yellow" accent (the EU flag's star),
-   soft rounded shapes. Display type: Fraunces. Text: Figtree. */
+   soft rounded shapes. Display type: Young Serif (one weight). Text: Figtree. */
 
 :root {
   --paper: #f3f2fb;
@@ -17,7 +17,7 @@
   --groups: #257de0;     /* same blue and orange as the poster charts */
   --countries: #f47230;
   --radius: 18px;
-  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --display: "Young Serif", "Iowan Old Style", Georgia, serif;
   --text: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -32,14 +32,14 @@ b { font-weight: 700; }
 abbr { text-decoration: none; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
 
-h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.08; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
 h1 { font-size: clamp(2.4rem, 5.2vw, 4.2rem); }
 h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); }
 h3 { font-size: 1.35rem; margin-top: 2.4rem; }
 p { margin: 0.8rem 0 0; max-width: 62ch; }
 .lead { font-size: 1.15rem; color: var(--ink-soft); }
 .hint, .note, .reading { font-size: 0.95rem; color: var(--ink-soft); }
-.note { background: #fff7dc; border-radius: 12px; padding: 0.6rem 0.9rem; color: var(--ink); }
+.note { background: #fff7dc; border-radius: 12px; padding: 0.75rem 1rem; color: var(--ink); }
 
 /* ---- Top bar ------------------------------------------------------------- */
 .topbar {
@@ -47,11 +47,11 @@ p { margin: 0.8rem 0 0; max-width: 62ch; }
   padding: 0.7rem clamp(1rem, 4vw, 3rem); background: rgba(243, 242, 251, 0.92);
   backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
 }
-.brand { font-family: var(--display); font-weight: 700; font-size: 1.15rem; text-decoration: none; white-space: nowrap; }
+.brand { font-family: var(--display); font-weight: 400; font-size: 1.15rem; text-decoration: none; white-space: nowrap; }
 .topbar nav { display: flex; gap: 0.3rem; overflow-x: auto; scrollbar-width: none; }
 .topbar nav a {
   text-decoration: none; font-size: 0.92rem; font-weight: 500; white-space: nowrap;
-  padding: 0.35rem 0.75rem; border-radius: 999px; color: var(--ink-soft);
+  padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink-soft);
 }
 .topbar nav a:hover, .topbar nav a.here { background: var(--card); color: var(--ink); }
 
@@ -70,7 +70,7 @@ p { margin: 0.8rem 0 0; max-width: 62ch; }
 #hemicycle { width: 100%; height: auto; max-height: 72vh; overflow: visible; }
 #hemicycle circle { transition: fill 0.5s, opacity 0.5s, r 0.3s; }
 .stage-caption { margin: 0 auto; text-align: center; font-size: 0.95rem; color: var(--ink-soft); min-height: 3em; max-width: 46ch; }
-.big-number { font-family: var(--display); font-weight: 700; font-size: 58px; fill: var(--ink); }
+.big-number { font-family: var(--display); font-weight: 400; font-size: 58px; fill: var(--ink); }
 .big-label { font-family: var(--text); font-size: 17px; fill: var(--ink-soft); }
 
 .swatch { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; background: var(--c); margin-right: 0.3em; }
@@ -114,7 +114,7 @@ summary { cursor: pointer; font-weight: 600; }
 details p { font-size: 0.95rem; color: var(--ink-soft); }
 
 .verdict { margin-top: 1.4rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; }
-.verdict .figure { font-family: var(--display); font-weight: 700; font-size: clamp(3rem, 8vw, 5rem); line-height: 1; }
+.verdict .figure { font-family: var(--display); font-weight: 400; font-size: clamp(3rem, 8vw, 5rem); line-height: 1; }
 .verdict .words { font-size: 1.1rem; max-width: 34ch; }
 
 table { border-collapse: collapse; margin-top: 0.8rem; font-size: 0.95rem; width: 100%; max-width: 640px; }
@@ -136,7 +136,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .vote-list .empty { padding: 1rem; color: var(--ink-soft); }
 .vote-detail h3 { margin-top: 0; font-size: 1.25rem; line-height: 1.2; }
 .vote-detail .pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; font-size: 0.88rem; }
-.pill { background: var(--paper); border-radius: 999px; padding: 0.2rem 0.7rem; white-space: nowrap; }
+.pill { background: var(--paper); border-radius: 999px; padding: 0.5rem 0.85rem; white-space: nowrap; }
 .vote-detail svg { margin-top: 0.8rem; }
 .country-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 0.45rem 0.9rem; margin-top: 0.8rem; font-size: 0.82rem; }
 .country-grid .bar { display: flex; height: 9px; border-radius: 5px; overflow: hidden; background: var(--absent); margin-top: 2px; }
@@ -148,7 +148,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .tooltip {
   position: fixed; z-index: 50; pointer-events: none; opacity: 0; transition: opacity 0.12s;
   background: var(--ink); color: #fff; font-size: 0.85rem; line-height: 1.35;
-  padding: 0.45rem 0.7rem; border-radius: 10px; max-width: 260px;
+  padding: 0.6rem 0.85rem; border-radius: 10px; max-width: 260px;
 }
 .tooltip.on { opacity: 1; }
 .tooltip b { display: block; }
