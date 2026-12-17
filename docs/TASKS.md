@@ -38,9 +38,9 @@ Done when: we know the real number of migration votes and the false positives ar
 
 ### Phase 2: shared tables (A)
 
-- [ ] `src/positions.py`: `group_positions`, `country_positions`, `party_positions` with Agreement Index
-- [ ] `src/matrix.py`: `matrix_t9`, `matrix_t10` (MEP × vote, +1 / −1 / 0 / NaN)
-- [ ] `make data` rebuilds everything from an empty `data/` folder
+- [x] `src/positions.py`: `group_positions`, `country_positions`, `party_positions` with Agreement Index, plus `defections`
+- [x] MEP × vote matrices (+1 / −1 / 0 / NaN): built inside `30_blocs_pca` (`q2_matrix_t9`, `q2_matrix_t10`), only Q2 uses them
+- [x] `make data` rebuilds everything from an empty `data/` folder (checked 16 Dec: 1.5 min)
 
 Done when: B and C can load every table with one line and nothing is computed twice.
 
@@ -52,8 +52,8 @@ Each notebook ends with 1–2 key figures saved to `docs/poster/` (PNG, 300 dpi)
 of conclusion.
 
 - [ ] `10_eda`: what is in the migration data (votes per year, per term, main vs amendments)
-- [ ] `20_group_vs_country`: defection types (Q1)
-- [ ] `30_blocs_pca`: PCA + k-means, k chosen by silhouette, one plot per term (Q2)
+- [x] `20_group_vs_country`: defection types (Q1), 3 figures in `docs/poster/q1_*.png` (one is a map of Europe)
+- [x] `30_blocs_pca`: PCA + k-means, k chosen by silhouette, one plot per term (Q2, Adrien)
 - [ ] `40_time_events`: cohesion over time with event lines, before/after Feb 2022 in term 9 (Q3)
 
 ### Phase 4: forecast (C)

@@ -169,7 +169,7 @@ of origin, Return Regulation) is caught by OEIL. Options we compared, with real 
 The team chose the last rule (Adrien's, already used in his Q2 code): 0 budget votes left.
 The 30 least likely titles still need the hand check.
 
-**D. Positions** [PROPOSED] — lives in `src/positions.py`
+**D. Positions** [BUILT 16 Dec] — lives in `src/positions.py`
 For one unit (group, country or national party) on one vote, using present members only
 (FOR, AGAINST, ABSTENTION):
 
@@ -186,7 +186,7 @@ Y, N, A = number of present members voting FOR, AGAINST, ABSTENTION. Absent memb
 AI = 1: everyone voted the same. AI = 0: perfectly split three ways. Averages over votes are plain
 means, one vote = one observation [PROPOSED].
 
-**F. Defection** [PROPOSED] — lives in `src/positions.py`, used by Q1
+**F. Defection** [BUILT 16 Dec] — lives in `src/positions.py`, used by Q1
 An MEP **defects** on a vote when they were present, their group has a position, and their
 position differs from it (voting ABSTENTION while the group votes FOR counts).
 
@@ -201,6 +201,14 @@ because the MEP voted):
 | `country_only` | same as the rest of their country, not their national party |
 | `alone` | neither |
 | `no_party_peer` | no other present member of their party, and not with their country |
+
+Three choices made while building it (16 Dec, `src/config.py`):
+- Non-attached MEPs (NI) have no group line: they are left out of group AI and of defections
+  (they still count in their country). The notebook shows the result with NI put back.
+- In `national_parties`, the independents of one country share one id ("Independent"). They
+  are treated as having no party, so they fall in `no_party_peer`.
+- A tie inside the rest of the party is not `no_party_peer` (there were colleagues): it is
+  `country_only` or `alone`.
 
 Main Q1 number: share of defections in each type. Plus the classic comparison: mean AI of groups
 vs mean AI of countries on migration votes.
