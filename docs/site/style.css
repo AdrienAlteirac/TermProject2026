@@ -150,10 +150,11 @@ p { margin: 0.8rem 0 0; max-width: 62ch; }
 .roadmap-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.6rem; }
 .roadmap-cards a {
   display: flex; flex-direction: column; gap: 0.4rem; text-decoration: none; background: var(--card);
-  border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: var(--radius); padding: 1.1rem 1.2rem;
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem;
 }
-.roadmap-cards a:hover { border-color: var(--eu); border-top-color: var(--eu); }
+.roadmap-cards a:hover { border-color: var(--eu); }
 .roadmap-cards span { font-size: 0.82rem; font-weight: 600; color: #8a6d12; }
+.roadmap-cards span::before { content: ""; display: block; width: 2rem; height: 4px; border-radius: 2px; background: var(--gold); margin-bottom: 0.6rem; }   /* a short gold dash above the label */
 .roadmap-cards b { font-family: var(--display); font-weight: 400; font-size: 1.3rem; line-height: 1.15; color: var(--navy); }
 .roadmap-cards i { font-style: normal; font-size: 0.95rem; color: var(--ink-soft); }
 
