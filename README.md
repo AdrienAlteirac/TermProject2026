@@ -13,8 +13,8 @@ Team: Adrien, Hanane, Ali.
 | Q3 | **Did the Ukraine invasion change it?** (the 2024 election as the second line) | Cohesion over time; before/after 24 Feb 2022 inside term 9 |
 | Q4 | **Forecast:** which groups back a migration amendment, and does it pass? | Baseline vs decision tree vs logistic regression, time-based split |
 
-Product: a pipeline anyone can rerun, four analysis notebooks, a forecast notebook, and a Streamlit
-dashboard (Overview, Group or country, MEP map, Forecast). The poster is the main deliverable.
+Product: a pipeline anyone can rerun, four analysis notebooks, a forecast notebook, and a web app
+(a tour of the Parliament, then interactive charts and every vote). The poster is the main deliverable.
 
 The full spec is [`docs/PLAN.md`](docs/PLAN.md) (data model, shared definitions, roles).
 Rules tagged **[PROPOSED]** there still need the team's approval.
@@ -28,7 +28,7 @@ The task list with owners and deadlines is [`docs/TASKS.md`](docs/TASKS.md).
 | 2 | Shared tables (positions, matrices) | A | done (the Q2 matrices are built inside the Q2 notebook) |
 | 3 | Notebooks Q1–Q3 | B | **Q1 done** (`20_group_vs_country`), **Q2 done** (`30_blocs_pca`, Adrien), **Q3 done** (`40_time_events`, Hanane) |
 | 4 | Forecast (Q4) | C | **done** (`50_forecast`, all amendments since 2024) |
-| 5 | Streamlit dashboard | C | not started |
+| 5 | Web app (`docs/index.html`, for GitHub Pages) | C | first version built (17 Dec); Pages not switched on yet |
 
 No result in this repo is final until it comes out of the scripts below. We do not quote numbers
 that were not computed from the data.
@@ -100,7 +100,8 @@ Run from the repo root with the venv active. Each step rebuilds its outputs from
 |---|---|---|
 | Download + build all tables | `make data` | `data/raw/`, `data/processed/` |
 | Run the notebooks (phase 3+) | `make analysis` | figures in `docs/poster/` |
-| Start the dashboard (phase 5) | `make app` | Streamlit on http://localhost:8501 |
+| Export the web app's data | `make site` | `docs/site/data.js` |
+| Open the web app | `make app` | http://localhost:8000 |
 | Delete built data | `make clean` | keeps `data/manual/` |
 
 Without `make` (Windows), run the same steps by hand, in this order:
@@ -201,6 +202,23 @@ tested on the newest 30% (from 28 Apr 2026).
 The tree: a committee amendment passes; otherwise it passes if the EPP or Renew wrote it; anything
 else is rejected.
 
+## Web app (17 Dec)
+
+`docs/index.html` is a static page, made to be served by GitHub Pages. It replaces the Streamlit
+dashboard of the first plan, because GitHub Pages cannot run Python.
+
+- **What it shows:** a scroll-through tour of the Parliament (a hemicycle of real seats and one real
+  vote), then five things to explore: unity of groups and countries, the map of coalitions, the
+  timeline around the invasion of Ukraine with a country picker, who backs whose amendments, and
+  all 490 migration votes with how each group and country voted.
+- **Where its numbers come from:** `python -m src.export_site` writes `docs/site/data.js` from the
+  same tables as the notebooks (run `make data` and `make analysis` first). The page only draws them.
+- **Code:** `docs/site/app.js` (plain JavaScript and SVG, no library) and `docs/site/style.css`.
+- **Open it:** `make app`, or double-click `docs/index.html` (fonts need internet).
+- **Publish it (repo owner):** Settings → Pages → Deploy from a branch → `main`, folder `/docs`.
+  The repo is private: Pages on a private repo needs a paid GitHub plan, otherwise the repo must be
+  public. The published page is public in both cases.
+
 ## Repository layout (target, see `docs/PLAN.md` section 3)
 
 ```
@@ -209,7 +227,7 @@ docs/TASKS.md         who does what, by when
 docs/poster/          poster figures (PNG, 300 dpi)
 src/                  config.py, download.py, scope.py, positions.py, amendments.py, q3_temporal.py
 notebooks/            10_eda, 20_group_vs_country, 30_blocs_pca, 40_time_events, 50_forecast
-app/app.py            Streamlit dashboard
+docs/index.html       the web app (docs/site/: app.js, style.css, data.js)
 data/raw/             HowTheyVote CSVs (not in git)
 data/processed/       built tables (not in git)
 data/manual/          hand-made labels and scope exclusions (in git)

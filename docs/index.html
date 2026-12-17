@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group or country? How the European Parliament votes on migration</title>
+<meta name="description" content="A short tour of the European Parliament, then our data on how its members vote on migration: by political group or by country.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#top">Group or country?</a>
+  <nav aria-label="Sections">
+    <a href="#tour">How Parliament works</a>
+    <a href="#unity">Groups and countries</a>
+    <a href="#coalitions">Coalitions</a>
+    <a href="#ukraine">After Ukraine</a>
+    <a href="#predict">Predict</a>
+    <a href="#votes">Every vote</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- ===================================================================== -->
+<!-- 1. The tour: text steps on the left, the hemicycle stays on the right  -->
+<!-- ===================================================================== -->
+<section class="tour" id="tour">
+  <div class="steps">
+
+    <article class="step step-first" data-step="0">
+      <h1><span data-fill="seats-now"></span> people, <span data-fill="n-countries"></span> countries, one room.</h1>
+      <p class="lead">A short tour of the European Parliament. Then our data on how it votes on migration, for you to check.</p>
+      <p>Every dot is one Member of the European Parliament, an <abbr title="Member of the European Parliament">MEP</abbr>. EU citizens elect them every five years.</p>
+      <p>Bigger countries get more seats: <span class="swatch" style="--c: var(--sun)"></span><b data-fill="biggest"></b>, but <span class="swatch" style="--c: var(--rose)"></span><b data-fill="smallest"></b>.</p>
+      <p class="hint">Point at any seat to see who sits there.</p>
+    </article>
+
+    <article class="step" data-step="1">
+      <h2>They sit by political family, not by flag</h2>
+      <p>MEPs do not sit with their country. They join a <b>political group</b> with MEPs from other countries who think alike, from the left of the room to the right.</p>
+      <p>The ringed seats are the <span data-fill="biggest-n"></span> MEPs of <span data-fill="biggest-name"></span>: they are spread over almost every group.</p>
+      <div class="legend" id="legend-groups"></div>
+    </article>
+
+    <article class="step" data-step="2">
+      <h2>To decide, they vote</h2>
+      <p>Before a law passes, MEPs first vote on <b>amendments</b> (changes to the text), then on the final text. Each MEP chooses <b>for</b>, <b>against</b> or <b>abstain</b>.</p>
+      <p>This is a real vote, on <span data-fill="pact-date"></span>: the law on <i data-fill="pact-title"></i>, one of the texts of the EU's Asylum Pact.</p>
+      <div class="legend" id="legend-vote"></div>
+      <p class="note">Absent is not abstaining. An MEP who was not there never counts as a choice in our numbers.</p>
+    </article>
+
+    <article class="step" data-step="3">
+      <h2>Most MEPs follow their group</h2>
+      <p>A group's position is what most of its MEPs chose. On this vote, <b data-fill="pact-breaks"></b> voted differently from their group. Those are the bright seats.</p>
+      <p>That is the question of our project. When MEPs break away, whom do they follow: their national party, their country, or nobody?</p>
+    </article>
+
+    <article class="step" data-step="4">
+      <h2>Sometimes the flag wins</h2>
+      <p>The bright seats are now Poland's MEPs. In the EPP, the largest group, <b data-fill="epp-for"></b> voted for this law. Among its Polish MEPs, <b data-fill="pl-epp-against"></b> voted against.</p>
+      <p>In 2022, most people fleeing the war in Ukraine arrived first in Poland. Two years later, on this law about how EU countries share responsibility for asylum seekers, country beat group.</p>
+      <p><a class="button" href="#unity">See whether that is the rule or the exception</a></p>
+    </article>
+
+  </div>
+
+  <div class="stage" aria-live="polite">
+    <svg id="hemicycle" viewBox="0 0 720 400" role="img" aria-label="The seats of the European Parliament, one dot per MEP"></svg>
+    <p class="stage-caption" id="stage-caption"></p>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 2. Groups and countries                                                -->
+<!-- ===================================================================== -->
+<section class="panel" id="unity">
+  <h2>Groups stick together. Countries don't.</h2>
+  <p class="lead">We took every vote on migration since 2019 (<span data-fill="n-votes"></span> votes) and measured how united each group and each country was.</p>
+  <div class="controls" id="unity-term" role="group" aria-label="Parliament"></div>
+  <svg id="unity-chart" viewBox="0 0 720 300" role="img" aria-label="How united each political group and each country is"></svg>
+  <p class="reading" id="unity-reading"></p>
+  <details>
+    <summary>How we measure "united"</summary>
+    <p>We use the <b>Agreement Index</b> of Hix, Noury and Roland (2005), the usual measure in research on the European Parliament. For one vote: (biggest side − half of the two other sides) ÷ everyone who voted. 1 means everybody chose the same; 0 means a perfect three-way split. Example: 8 for, 2 against, 0 abstain gives (8 − 1) ÷ 10 = 0.7. Each dot is the average over all migration votes. Non-attached MEPs are not a group, so they are left out.</p>
+  </details>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 3. Coalitions                                                          -->
+<!-- ===================================================================== -->
+<section class="panel" id="coalitions">
+  <h2>The room splits into coalitions, along group lines</h2>
+  <p class="lead">Each dot is an MEP. Two dots are close when the two MEPs voted alike on migration. The computer only saw the votes: the colours were added afterwards.</p>
+  <div class="controls-row">
+    <div class="controls" id="map-term" role="group" aria-label="Parliament"></div>
+    <div class="controls" id="map-colour" role="group" aria-label="Colour"></div>
+    <label class="picker">Show one country <select id="map-country"></select></label>
+  </div>
+  <svg id="map-chart" viewBox="0 0 720 500" role="img" aria-label="Map of MEPs by how they vote on migration"></svg>
+  <div class="legend" id="map-legend"></div>
+  <p class="reading" id="map-reading"></p>
+  <details>
+    <summary>How this map is made</summary>
+    <p>One row per MEP, one column per migration vote (+1 for, −1 against, 0 abstain, empty if absent). MEPs present in fewer than half of the votes are left out. A principal component analysis squeezes this table into two axes; k-means then looks for coalitions, and the number of coalitions is the one with the best silhouette score. We named the coalitions ourselves after looking at who is inside.</p>
+  </details>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 4. After Ukraine                                                       -->
+<!-- ===================================================================== -->
+<section class="panel" id="ukraine">
+  <h2>After the invasion of Ukraine, countries pulled together. For a year.</h2>
+  <p class="lead">Unity of groups and of countries on migration votes, per half-year. Groups barely move. Countries do.</p>
+  <svg id="timeline-chart" viewBox="0 0 720 320" role="img" aria-label="Unity of groups and countries over time"></svg>
+  <p class="reading">Bars show the 95% interval. A half-year with fewer than 5 votes is left empty. Before and after the invasion are not the same laws, so this is a trend, not proof that the war caused it.</p>
+
+  <h3>Did your country's MEPs change?</h3>
+  <p>How often a country's MEPs voted differently from their political group, before the invasion, after it, and in the Parliament elected in 2024.</p>
+  <label class="picker">Country <select id="country-pick"></select></label>
+  <svg id="country-chart" viewBox="0 0 720 250" role="img" aria-label="How often the chosen country's MEPs break from their group"></svg>
+  <p class="reading" id="country-reading"></p>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 5. Predict                                                             -->
+<!-- ===================================================================== -->
+<section class="panel" id="predict">
+  <h2>Tell us who wrote an amendment. We'll tell you what happens.</h2>
+  <p class="lead">Coalitions are so stable that the author of an amendment says a lot about its fate. Pick an author to see what happened to their <span data-fill="n-amendments"></span> amendments since January 2024, on all topics.</p>
+  <div class="controls" id="predict-term" role="group" aria-label="Parliament"></div>
+  <div class="authors" id="predict-authors" role="group" aria-label="Author of the amendment"></div>
+  <div class="verdict" id="predict-verdict"></div>
+  <svg id="predict-chart" viewBox="0 0 720 300" role="img" aria-label="How often each group backs amendments of the chosen author"></svg>
+  <p class="reading" id="predict-reading"></p>
+  <details>
+    <summary>How good is the prediction?</summary>
+    <p>We trained two simple models on the oldest 70% of amendments and tested them on the newest 30%. They only know who wrote the amendment, the kind of text and the Parliament, never the votes. Score: macro F1, where 1 is perfect.</p>
+    <table id="predict-scores"></table>
+  </details>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 6. Every vote                                                          -->
+<!-- ===================================================================== -->
+<section class="panel" id="votes">
+  <h2>Don't trust us. Check any vote.</h2>
+  <p class="lead">All <span data-fill="n-votes"></span> migration votes behind these charts. Search one, and see how every group and every country voted.</p>
+  <div class="controls-row">
+    <label class="picker grow">Search a title <input id="vote-search" type="search" placeholder="asylum, Frontex, visa, return…" autocomplete="off"></label>
+    <div class="controls" id="vote-kind" role="group" aria-label="Kind of vote"></div>
+  </div>
+  <div class="vote-layout">
+    <ol class="vote-list" id="vote-list"></ol>
+    <div class="vote-detail" id="vote-detail"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <p><b>Data.</b> <a href="https://howtheyvote.eu">HowTheyVote.eu</a>, release of <span data-fill="release"></span>: one row per MEP per roll-call vote. A vote counts as a migration vote when it has an official migration subject, or a migration keyword together with a migration word in its title.</p>
+  <p><b>Limits.</b> Only recorded (roll-call) votes exist in the data. Since 2024 there are few migration votes, and most come from a handful of texts. Amendment authors are known only since January 2024.</p>
+  <p>Adrien Alteirac, Hanane Elouchefoune and Ali Reza Khorami. M1 MIAGE 2IS, data science term project, December 2026.</p>
+</footer>
+
+<div class="tooltip" id="tooltip" role="status"></div>
+
+<script src="site/data.js"></script>
+<script src="site/app.js"></script>
+</body>
+</html>

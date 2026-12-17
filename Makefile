@@ -4,7 +4,7 @@
 
 PYTHON ?= python
 
-.PHONY: data analysis app clean
+.PHONY: data analysis site app clean
 
 # Download the release and build every shared table in data/processed/
 data:
@@ -17,9 +17,13 @@ data:
 analysis:
 	$(PYTHON) -m jupyter nbconvert --to notebook --execute --inplace notebooks/[0-9]*.ipynb
 
-# Start the dashboard on http://localhost:8501
+# Export the data of the web app (docs/index.html) to docs/site/data.js
+site:
+	$(PYTHON) -m src.export_site
+
+# Open the web app on http://localhost:8000
 app:
-	$(PYTHON) -m streamlit run app/app.py
+	$(PYTHON) -m http.server 8000 --directory docs
 
 # Delete everything that make data builds (data/manual/ is kept)
 clean:
