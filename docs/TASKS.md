@@ -54,16 +54,14 @@ of conclusion.
 - [ ] `10_eda`: what is in the migration data (votes per year, per term, main vs amendments)
 - [x] `20_group_vs_country`: defection types (Q1), 3 figures in `docs/poster/q1_*.png` (one is a map of Europe)
 - [x] `30_blocs_pca`: PCA + k-means, k chosen by silhouette, one plot per term (Q2, Adrien)
-- [ ] `40_time_events`: cohesion over time with event lines, before/after Feb 2022 in term 9 (Q3)
+- [x] `40_time_events`: cohesion over time, Ukraine invasion + 2024 election only, before/after Feb 2022 in term 9 (Q3, Hanane)
 
 ### Phase 4: forecast (C)
 
-- [ ] Amendment votes from 2024 on, joined with `amendment_authors_votes` and `amendment_urls`
-- [ ] Create `data/manual/amendment_direction.csv` with an empty `direction` column
-- [ ] Fill in directions by hand (restrictive / protective / neutral), migration amendments only.
-  AI may suggest, a person checks every row. **Biggest manual task: start early.**
-- [ ] `50_forecast`: baseline vs decision tree (depth 3) vs logistic regression, time-based
-  split, accuracy + F1. Inputs never include vote counts or group positions.
+- [x] `src/amendments.py`: all amendments since 2024 with authors (5,180) + group backing (40,359 rows)
+- [x] `50_forecast`: baseline vs decision tree (depth 3) vs logistic regression, time-based
+  split, accuracy + macro F1, overall and migration-only. Inputs never include vote counts or group positions.
+- [ ] (optional, dropped from the model) direction labels for the 82 migration amendments
 
 ## Thursday 17 Dec: product and poster
 

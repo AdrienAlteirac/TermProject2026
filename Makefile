@@ -11,6 +11,7 @@ data:
 	$(PYTHON) -m src.download
 	$(PYTHON) -m src.scope
 	$(PYTHON) -m src.positions
+	$(PYTHON) -m src.amendments
 
 # Run every notebook in order; figures land in docs/poster/
 analysis:
