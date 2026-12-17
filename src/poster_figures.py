@@ -1,5 +1,5 @@
 """
-The 8 charts of the A0 poster, drawn at the exact size they are printed.
+The charts of the A0 poster, drawn at the exact size they are printed.
 
 The notebooks draw charts for a screen (small text). On an A0 poster each chart is
 printed about 37 cm (14.6 in) wide, so here every chart is drawn at that physical size
@@ -11,6 +11,8 @@ Q2 map saved by 30_blocs_pca, the Q4 features of 50_forecast): only the drawing 
 
 Run from the repo root after `make data` and `make analysis`:
     python -m src.poster_figures        ->  docs/poster/a0/*.png (300 dpi)
+
+brief_1 and brief_4 are the two charts of the final poster; p1 to p8 are the fuller set for questions.
 """
 
 import matplotlib
@@ -370,7 +372,7 @@ def q3(votes, groups, countries, mv, defections):
     a.grid(axis="x", visible=False)
     a.legend(frameon=False, loc="lower center", fontsize=22, ncol=2, bbox_to_anchor=(0.5, 1.0),
              columnspacing=0.8, handlelength=1.0)
-    for i, (n, v, c) in enumerate(pact_for):
+    for i, (_name, v, c) in enumerate(pact_for):
         b.barh(i, v, color=c, height=0.7)
         b.text(v + 2, i, f"{v:.0f}%", va="center", fontsize=25, fontweight="bold")
     b.set_yticks(range(len(pact_for)), [p[0] for p in pact_for])
@@ -449,13 +451,14 @@ def q4(am, group_names):
 
 
 # --------------------------------------------------------------------------- #
-# Rebuilt poster (designer brief): the main cohesion chart and the Poland chart,
+# The final poster: the main cohesion chart and the Poland chart,
 # drawn at their exact printed width, in Arimo (same letter widths as Arial).
 # --------------------------------------------------------------------------- #
 
 MM = 1 / 25.4                    # one millimetre in inches
 GROUP_BLUE, NATION_ORANGE, DARK, MID_GREY = "#175998", "#a34412", "#2b2740", "#77748a"
-BRIEF_STYLE = {"font.family": "Arimo", "axes.grid": False, "hatch.linewidth": 2.5, "axes.spines.left": False,
+BRIEF_STYLE = {"font.family": ["Arimo", "Arial", "Liberation Sans", "DejaVu Sans"],   # the first one installed
+                "axes.grid": False, "hatch.linewidth": 2.5, "axes.spines.left": False,
                "axes.spines.bottom": False}
 
 

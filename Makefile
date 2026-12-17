@@ -1,34 +1,37 @@
-# One command per step. Run from the repo root with the venv active
-# (or call: make data PYTHON=.venv/bin/python).
-# Windows users without make: run the python lines below by hand, in order.
+# One command per step, run from the root of the repository. `make` alone lists them.
+# The project's virtual environment is used when there is one (.venv), no need to activate it.
+# Without make (Windows): run the python lines below by hand, in the same order.
 
-PYTHON ?= python
+PYTHON ?= $(firstword $(wildcard .venv/bin/python .venv/Scripts/python.exe) python)
 
-.PHONY: data analysis poster site app clean
+.DEFAULT_GOAL := help
+.PHONY: help all data analysis poster site test app clean
 
-# Download the release and build every shared table in data/processed/
-data:
+help:       ## List the commands
+	@grep -E '^[a-z]+: .*##|^[a-z]+:  +##' $(MAKEFILE_LIST) | sed -E 's/^([a-z]+):.*## */\1|/' | awk -F'|' '{printf "  make %-10s %s\n", $$1, $$2}'
+
+all: data analysis poster site test   ## Rebuild everything from zero, then check it
+
+data:       ## Download the votes and build the tables in data/processed/
 	$(PYTHON) -m src.download
 	$(PYTHON) -m src.scope
 	$(PYTHON) -m src.positions
 	$(PYTHON) -m src.amendments
 
-# Run every notebook in order; figures land in docs/poster/
-analysis:
+analysis:   ## Run the four notebooks (charts go to docs/poster/)
 	$(PYTHON) -m jupyter nbconvert --to notebook --execute --inplace notebooks/[0-9]*.ipynb
 
-# The 8 poster charts at A0 print size (after make analysis)
-poster:
+poster:     ## Draw the poster charts at print size (docs/poster/a0/)
 	$(PYTHON) -m src.poster_figures
 
-# Export the data of the web app (docs/index.html) to docs/site/data.js
-site:
+site:       ## Write the numbers of the web app (docs/site/data.js)
 	$(PYTHON) -m src.export_site
 
-# Open the web app on http://localhost:8000
-app:
+test:       ## Check the rules and every published number
+	$(PYTHON) -m pytest -q
+
+app:        ## Open the web app on http://localhost:8000
 	$(PYTHON) -m http.server 8000 --directory docs
 
-# Delete everything that make data builds (data/manual/ is kept)
-clean:
+clean:      ## Delete the downloaded and built data (data/manual/ is kept)
 	rm -rf data/raw data/processed

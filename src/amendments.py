@@ -1,5 +1,5 @@
 """
-Step 4 of the pipeline: the tables for Q4 (docs/PLAN.md, 50_forecast).
+Step 4 of the pipeline: the tables for Q4 (docs/METHODS.md, Q4).
 
 Q4 asks: can we predict whether an amendment passes, and which groups back it,
 from WHO WROTE IT? Authors and results exist only from 15 January 2024, and there

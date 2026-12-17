@@ -1,10 +1,9 @@
 """Q3 helpers: cohesion over time, anomaly flags and before/after event comparisons.
 
-Written by Hanane for Q3; adapted on 16 Dec to the shared tables of src/positions.py
-(group_positions, country_positions: ai is NaN for a unit with fewer than 2 present members)
-and trimmed to what the Ukraine story uses.
+Works on the shared tables of src/positions.py (group_positions, country_positions: ai is NaN for
+a unit with fewer than 2 present members).
 
-Aggregation rule (PLAN 2.4 E, "one vote = one observation"):
+Aggregation rule (docs/METHODS.md, rule E, "one vote = one observation"):
   1. for each vote, average the Agreement Index over the eligible units (groups or countries);
   2. then average those per-vote values over the votes of a period.
 So a vote with many eligible units does not weigh more than another vote.
