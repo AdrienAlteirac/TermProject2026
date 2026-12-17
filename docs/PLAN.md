@@ -18,7 +18,7 @@ Anything not tagged is project logistics or a direct consequence of the question
 | # | Sub-question | Answered by |
 |---|---|---|
 | Q1 | Group or country? When MEPs break from their group, do they follow their national party or their country? | `20_group_vs_country` |
-| Q2 | Which camps form? Do MEPs cluster by group or by geography? | `30_blocs_pca` |
+| Q2 | Which coalitions form? Do MEPs cluster by group or by geography? | `30_blocs_pca` |
 | Q3 | Did the Ukraine invasion (Feb 2022) change it? The 2024 election is shown as the second line | `40_time_events` |
 | Q4 | Forecast: which groups back a migration amendment, and does it pass? | `50_forecast` |
 
@@ -287,7 +287,7 @@ leave their group.
 3. PCA, 2 components; report explained variance.
 4. k-means on the 2 PCA coordinates, k from 2 to 8, choose k with the best silhouette score.
 5. Compare clusters with groups and with countries using the Adjusted Rand Index (ARI):
-   higher ARI with groups → camps follow groups; higher with countries → geography.
+   higher ARI with groups → coalitions follow groups; higher with countries → geography.
 Figure: MEP map coloured by group, one panel per term.
 
 **40_time_events (Q3)** [BUILT 16 Dec, from Hanane's work]

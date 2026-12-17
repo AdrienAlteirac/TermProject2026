@@ -11,7 +11,7 @@ Each question answers part of the story; nobody has to redo their work.
    Ukrainian refugees. Poland hosted the most. *Checked in `votes` (vote 141207). Note: this vote is
    **not** in our 490 migration votes (it has no migration OEIL subject); it is the hook, not data we analyse.*
 2. **The question.** Did this unity change how MEPs vote on migration?
-3. **Our answer: groups did not move; the camps got sharper; national unity rose only for a while.**
+3. **Our answer: groups did not move; the coalitions got sharper; national unity rose only for a while.**
    Same Parliament (term 9), 259 migration votes before the invasion, 124 after.
    - How often two groups' majorities vote the same way (group positions, ties left out):
      EPP with ECR **58% → 44%**; ECR with ID **64% → 83%** (the document said 63%);
@@ -28,15 +28,15 @@ Each question answers part of the story; nobody has to redo their work.
 ## One-line message for the poster
 
 Helping Ukrainian refugees united Parliament for a moment, but it did not soften the divisions on
-migration: the camps got sharper, and Poland, the country that hosted the most refugees, voted against
+migration: the coalitions got sharper, and Poland, the country that hosted the most refugees, voted against
 the common asylum rules even against its own group.
 
 ## How each question plugs in
 
 - **Q1** (groups vs countries): the general rule the story starts from.
-- **Q2** (camps): the PCA maps before and after; the camps get sharper.
+- **Q2** (coalitions): the PCA maps before and after; the coalitions get sharper.
 - **Q3** (Ukraine): the timeline, before vs after the invasion, and Poland.
-- **Q4** (forecast): "if the camps are this clear, can we predict who wins an amendment?"
+- **Q4** (forecast): "if the coalitions are this clear, can we predict who wins an amendment?"
 
 ## Caveats
 

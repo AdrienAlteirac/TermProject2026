@@ -9,7 +9,7 @@ Team: Adrien, Hanane, Ali.
 | # | Sub-question | Method |
 |---|---|---|
 | Q1 | **Group or country?** When an MEP breaks from their group, do they follow their national party or their country? | Defection types per vote |
-| Q2 | **Which camps form?** Do MEPs cluster by group or by geography? | MEP × vote matrix → PCA → k-means (k chosen by silhouette) |
+| Q2 | **Which coalitions form?** Do MEPs cluster by group or by geography? | MEP × vote matrix → PCA → k-means (k chosen by silhouette) |
 | Q3 | **Did the Ukraine invasion change it?** (the 2024 election as the second line) | Cohesion over time; before/after 24 Feb 2022 inside term 9 |
 | Q4 | **Forecast:** which groups back a migration amendment, and does it pass? | Baseline vs decision tree vs logistic regression, time-based split |
 
@@ -154,18 +154,18 @@ It holds on main votes only and with non-attached MEPs put back (notebook, secti
 Two data fixes in `src/config.py`: "Independent" pseudo-parties count as no party, and the
 old code `GUE_NGL_1995_0` (1 vote) is merged into The Left.
 
-## Q2 results: voting camps (Adrien, 16 Dec)
+## Q2 results: voting coalitions (Adrien, 16 Dec)
 
-A PCA map of MEPs from their migration votes, then k-means camps (number of camps chosen by
-silhouette): 2 camps in 2019–2024, 3 since 2024 (the EPP forms its own camp in the middle).
+A PCA map of MEPs from their migration votes, then k-means coalitions (number of coalitions chosen by
+silhouette): 2 coalitions in 2019–2024, 3 since 2024 (the EPP forms its own coalition in the middle).
 
-| How often we guess an MEP's camp right (NI left out) | 2019–2024 | 2024–now |
+| How often we guess an MEP's coalition right (NI left out) | 2019–2024 | 2024–now |
 |---|---|---|
-| knowing nothing (biggest camp) | 78% | 42% |
+| knowing nothing (biggest coalition) | 78% | 42% |
 | knowing the MEP's country | 79% | 49% |
 | knowing the MEP's political group | 98% | 97% |
 
-Same answer as Q1: camps follow political groups, not countries.
+Same answer as Q1: coalitions follow political groups, not countries.
 
 ## Q3 results: the Ukraine invasion (Hanane, 16 Dec)
 
