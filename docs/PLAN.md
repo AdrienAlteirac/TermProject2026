@@ -101,7 +101,7 @@ HowTheyVote release ──download.py──▶ data/raw/*.csv.gz
                                                   
        amendments.py ──▶ amendments + data/manual/amendment_direction.csv ──▶ Q4 (50)
 
-       all of the above ──▶ app/app.py (dashboard)  and  docs/poster/*.png
+       all of the above ──▶ export_site.py ──▶ docs/index.html (web app)  and  docs/poster/*.png
 ```
 
 ### 2.4 Shared definitions
@@ -233,7 +233,7 @@ The cleanest event test is therefore **inside term 9**: before vs after 2022-02-
 
 ```
 README.md                 how to rerun everything
-Makefile                  make data / make analysis / make app
+Makefile                  make data / make analysis / make site / make app
 requirements.txt
 docs/
   PLAN.md                 this file
@@ -252,8 +252,8 @@ notebooks/
   30_blocs_pca.ipynb
   40_time_events.ipynb
   50_forecast.ipynb
-app/
-  app.py                  Streamlit dashboard
+docs/index.html           the web app, served by GitHub Pages
+docs/site/                app.js, style.css, data.js (written by src/export_site.py)
 data/
   raw/                    not in git
   processed/              not in git

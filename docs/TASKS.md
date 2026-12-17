@@ -67,8 +67,10 @@ of conclusion.
 
 ### Phase 5: dashboard (C)
 
-- [ ] `app/app.py`, four tabs: Overview (timeline + events), Group or country (Europe map +
-  group bars), MEP map (PCA, term selector), Forecast
+- [x] Web app instead of Streamlit (GitHub Pages cannot run Python): `docs/index.html`, data from
+  `src/export_site.py`. Tour of the Parliament, unity, coalitions map, Ukraine timeline + country
+  picker, amendment predictor, all 490 votes
+- [ ] Repo owner switches on GitHub Pages (Settings → Pages → `main`, `/docs`)
 
 ### Poster (A lead, everyone writes)
 
