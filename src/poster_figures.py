@@ -19,6 +19,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patheffects import withStroke
 from sklearn.tree import DecisionTreeClassifier, plot_tree
 
@@ -104,7 +105,7 @@ def q1(groups, countries, defections):
 
 
 # --------------------------------------------------------------------------- #
-# Q2: the map of MEPs and how well group / country predict the coalition
+# Q2: the map of MEPs and who votes with whom
 # --------------------------------------------------------------------------- #
 
 GROUP_STYLE = {  # same names and colours as 30_blocs_pca
@@ -112,72 +113,168 @@ GROUP_STYLE = {  # same names and colours as 30_blocs_pca
     "RENEW": ("Renew", "#f2a600"), "EPP": ("EPP", "#3b9bf0"), "ECR": ("ECR", "#1f5fa8"),
     "ID": ("ID", "#22264f"), "PFE": ("PfE", "#22264f"), "ESN": ("ESN", "#8a5a2b"), "NI": ("no group", "#a3a29a"),
 }
-# where to write each group's name next to its dots: (dx, dy) in points
-LABEL_AT = {9: {"EPP": (40, 10), "RENEW": (50, 5), "SD": (50, -5), "GREEN_EFA": (55, 0), "GUE_NGL": (60, -15),
-                "ECR": (-30, 45), "ID": (20, -55)},
-            10: {"EPP": (-150, 10), "RENEW": (50, 20), "SD": (50, 0), "GREEN_EFA": (55, 5), "GUE_NGL": (65, -25),
-                 "ECR": (-140, 60), "PFE": (-150, -10), "ESN": (-150, -60)}}
-LEADER = {10: {"ECR", "PFE", "ESN"}}   # labels far from their dots get a thin line
+COALITION_COLOUR = {"left": BLUE, "epp": ORANGE, "right": AQUA}
+# where to write each group's name: (dx, dy) in points from the group's median dot
+LABEL_AT = {9: {"EPP": (55, 10), "RENEW": (45, 0), "SD": (40, -5), "GREEN_EFA": (40, 0), "GUE_NGL": (45, -10),
+                "ECR": (45, 15), "ID": (45, -10)},
+            10: {"EPP": (60, 5), "RENEW": (40, 0), "SD": (40, -5), "GREEN_EFA": (40, 0), "GUE_NGL": (45, -10),
+                 "ECR": (40, 10), "PFE": (40, 30), "ESN": (40, -10)}}
+# where each coalition's name goes: above its area, or on its left
+COALITION_LABEL = {9: {"left": "top-left", "right": "top"}, 10: {"left": "top", "epp": "top", "right": "left"}}
+ROOM_RIGHT = {9: 0.07, 10: 0.2}   # free space on the right for the group names, share of the width
 
 
-def q2(maps):
-    fig, axes = plt.subplots(1, 2, figsize=(W, 6.4))
+def coalitions(m):
+    """Name each coalition found by k-means from the groups whose MEPs mostly sit in it."""
+    home = m[m["group_code"] != "NI"].groupby("group_code")["camp"].agg(lambda s: s.value_counts().index[0])
+    out = {}
+    for camp in sorted(m["camp"].unique()):
+        groups = set(home[home == camp].index)
+        if "SD" in groups:
+            out[camp] = ("Left, centre and EPP" if "EPP" in groups else "Left and centre", "left")
+        elif "EPP" in groups:
+            out[camp] = ("EPP and allies", "epp")
+        else:
+            out[camp] = ("Right", "right")
+    return home, out
+
+
+def outline(points, keep=0.95, grow=1.1):
+    """Dashed area of a coalition: convex hull of its 95% most central MEPs, grown by 10%.
+    The few far-away MEPs are still drawn as dots, just not used for the outline."""
+    from scipy.spatial import ConvexHull
+    centre = np.median(points, axis=0)
+    spread = points.std(axis=0)
+    dist = np.sqrt((((points - centre) / spread) ** 2).sum(axis=1))
+    core = points[dist <= np.quantile(dist, keep)]
+    hull = core[ConvexHull(core).vertices]
+    return centre + (hull - centre) * grow
+
+
+def q2(maps, mv, votes):
+    # 1. The map: one dot per MEP, dashed areas = the coalitions the computer found
+    fig, axes = plt.subplots(1, 2, figsize=(W, 6.0))
     for ax, term in zip(axes, (9, 10)):
         m = maps[term]
+        _, names = coalitions(m)
+        for camp, (name, key) in names.items():
+            pts = m.loc[m["camp"] == camp, ["pc1", "pc2"]].to_numpy()
+            area = outline(pts)
+            colour = COALITION_COLOUR[key]
+            ax.fill(area[:, 0], area[:, 1], color=colour, alpha=0.10, zorder=0)
+            ax.fill(area[:, 0], area[:, 1], fill=False, edgecolor=colour, linestyle=(0, (4, 2.5)),
+                    linewidth=3, zorder=0)
+            where = COALITION_LABEL[term][key]
+            if where == "top":
+                x, y, ha, va = area[:, 0].mean(), area[:, 1].max() + 0.6, "center", "bottom"
+            elif where == "top-left":
+                x, y, ha, va = area[:, 0].min(), area[:, 1].max() + 0.6, "left", "bottom"
+            else:
+                x, y, ha, va = area[:, 0].min() - 0.6, area[:, 1].mean(), "right", "center"
+            ax.text(x, y, f"{name}\n{len(pts)} MEPs", ha=ha, va=va, fontsize=23, fontweight="bold",
+                    color=colour, linespacing=1.1, path_effects=HALO, zorder=5)
         for code, (name, colour) in GROUP_STYLE.items():
             g = m[m["group_code"] == code]
             if g.empty:
                 continue
-            ax.scatter(g["pc1"], g["pc2"], s=70, color=colour, alpha=0.8, edgecolor="white", linewidth=0.6,
+            ax.scatter(g["pc1"], g["pc2"], s=55, color=colour, alpha=0.85, edgecolor="white", linewidth=0.6,
                        zorder=1 if code == "NI" else 2)
             if code in LABEL_AT[term]:
                 dx, dy = LABEL_AT[term][code]
-                line = dict(arrowstyle="-", color=colour, lw=2.5) if code in LEADER.get(term, ()) else None
                 ax.annotate(name, (g["pc1"].median(), g["pc2"].median()), xytext=(dx, dy),
-                            textcoords="offset points", fontsize=26, fontweight="bold", color=colour,
-                            ha="left" if dx >= 0 else "right", va="center", path_effects=HALO, zorder=4,
-                            arrowprops=line)
+                            textcoords="offset points", fontsize=22, fontweight="bold", color=colour,
+                            ha="left" if dx >= 0 else "right", va="center", path_effects=HALO, zorder=4)
         ax.set_xticks([])
         ax.set_yticks([])
-        ax.margins(x=0.06, y=0.06)
-        for s in ax.spines.values():
-            s.set_visible(False)
+        width = m["pc1"].max() - m["pc1"].min()
+        height = m["pc2"].max() - m["pc2"].min()
+        ax.set_xlim(m["pc1"].min() - 0.03 * width, m["pc1"].max() + ROOM_RIGHT[term] * width)
+        ax.set_ylim(m["pc2"].min() - 0.06 * height, m["pc2"].max() + 0.25 * height)
+        for side in ax.spines.values():
+            side.set_visible(False)
         ax.grid(visible=False)
-        ax.set_title(f"{TERMS[term]}: {len(m)} MEPs", fontsize=26, loc="left")
-    fig.text(0.01, 0.02, "One dot = one MEP, placed only from their votes. Grey = no group.", fontsize=21, color="#555555")
-    fig.subplots_adjust(left=0.01, right=0.99, top=0.9, bottom=0.1, wspace=0.08)
+        ax.set_title(f"{TERMS[term]}: {len(m)} MEPs", fontsize=26, fontweight="bold", loc="left", pad=8)
+        ax.text(0.0, -0.03, "\u2190 more open to migrants", transform=ax.transAxes, fontsize=19,
+                color="#555555", va="top")
+        ax.text(1.0, -0.03, "stricter on migration \u2192", transform=ax.transAxes, fontsize=19,
+                color="#555555", va="top", ha="right")
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.91, bottom=0.085, wspace=0.06)
     save(fig, "p2_map_of_meps.png")
 
-    # How often we guess an MEP's coalition right, NI left out (same rule as 30_blocs_pca 4.1)
-    def guess(m, column=None):
-        if column is None:
-            return m["camp"].value_counts(normalize=True).iloc[0]
-        return m.groupby(column)["camp"].agg(lambda s: s.value_counts().iloc[0]).sum() / len(m)
-
-    rows = {}
-    for term in (9, 10):
-        real = maps[term][maps[term]["group_code"] != "NI"]
-        rows[term] = [100 * guess(real), 100 * guess(real, "country_code"), 100 * guess(real, "group_code")]
-    fig, ax = plt.subplots(figsize=(W, 4.4))
-    names = ["knowing nothing", "knowing the country", "knowing the group"]
-    colours = [GREY, ORANGE, BLUE]
-    for t_i, term in enumerate((9, 10)):
-        for j in range(3):
-            y = t_i * 4 + j
-            ax.barh(y, rows[term][j], color=colours[j], height=0.8)
-            ax.text(rows[term][j] + 1, y, f"{rows[term][j]:.0f}%", va="center", fontsize=26, fontweight="bold")
-            ax.text(-1.5, y, names[j], va="center", ha="right", fontsize=22, color="#333333")
-        ax.text(-1.5, t_i * 4 - 0.95, TERMS[term], ha="right", va="center", fontsize=24, fontweight="bold")
-    ax.set_yticks([])
-    ax.set_ylim(6.6, -1.7)
-    ax.set_xlim(0, 108)
-    ax.set_xticks([0, 50, 100], ["0", "50", "100%"])
-    ax.set_xlabel("coalition guessed right")
-    ax.spines["left"].set_visible(False)
-    ax.grid(axis="y", visible=False)
-    fig.subplots_adjust(left=0.27, right=0.98, top=0.97, bottom=0.24)
-    save(fig, "p3_guess_the_coalition.png")
-    return rows
+    # 2. Who votes with whom: % of migration votes where the majorities of two groups made the
+    #    same choice. Majority = most common choice of the group's MEPs (absent left out).
+    #    Each law or resolution (same title) counts once: we average inside a text, then over texts.
+    title = votes.set_index("vote_id")["display_title"]
+    cmap = LinearSegmentedColormap.from_list("together", ["#fbeee9", "#f0a08f", "#d8393a", "#6e0d13"])
+    cmap.set_bad("#e6e3dc")
+    order = {9: ["GUE_NGL", "GREEN_EFA", "SD", "RENEW", "EPP", "ECR", "ID"],
+             10: ["GUE_NGL", "GREEN_EFA", "SD", "RENEW", "EPP", "ECR", "PFE", "ESN"]}
+    tables = {}
+    fig, axes = plt.subplots(1, 2, figsize=(W, 6.5), width_ratios=[7, 8])
+    for ax, term in zip(axes, (9, 10)):
+        rows = mv[(mv["term"] == term) & mv["value"].notna() & (mv["group_code"] != "NI")]
+        choice = rows.groupby(["vote_id", "group_code"])["value"].agg(lambda s: s.value_counts().index[0]).unstack()
+        codes = order[term]
+        table = pd.DataFrame(np.nan, index=codes, columns=codes)
+        for a in codes:
+            for b in codes:
+                if a != b:
+                    both = choice[[a, b]].dropna()
+                    same = (both[a] == both[b]).astype(float)
+                    table.loc[a, b] = 100 * same.groupby(title.reindex(both.index).to_numpy()).mean().mean()
+        tables[term] = table
+        home, names = coalitions(maps[term])
+        key = {code: names[home[code]][1] for code in codes}
+        ax.imshow(table.to_numpy(), cmap=cmap, vmin=0, vmax=100, aspect="auto")
+        n = len(codes)
+        for i in range(n):
+            for j in range(n):
+                if i != j:
+                    v = table.iloc[i, j]
+                    ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=22,
+                            fontweight="bold" if v >= 75 else "normal", color="white" if v >= 55 else INK)
+        labels = [GROUP_STYLE[c][0] for c in codes]
+        ax.set_yticks(range(n), labels, fontsize=21)
+        ax.set_xticks(range(n), labels, fontsize=21, rotation=40, ha="left", rotation_mode="anchor")
+        ax.xaxis.tick_top()
+        for tick, code in zip(ax.get_yticklabels(), codes):
+            tick.set_color(COALITION_COLOUR[key[code]]); tick.set_fontweight("bold")
+        for tick, code in zip(ax.get_xticklabels(), codes):
+            tick.set_color(COALITION_COLOUR[key[code]]); tick.set_fontweight("bold")
+        ax.set_xticks(np.arange(n + 1) - 0.5, minor=True)
+        ax.set_yticks(np.arange(n + 1) - 0.5, minor=True)
+        ax.grid(which="minor", color="white", linewidth=3)
+        ax.grid(which="major", visible=False)
+        ax.tick_params(which="both", length=0)
+        for side in ax.spines.values():
+            side.set_visible(False)
+        # a box around each coalition (its groups sit next to each other)
+        start = 0
+        for j in range(1, n + 1):
+            if j == n or key[codes[j]] != key[codes[start]]:
+                ax.add_patch(plt.Rectangle((start - 0.5, start - 0.5), j - start, j - start, fill=False,
+                                           edgecolor=COALITION_COLOUR[key[codes[start]]], linewidth=6,
+                                           zorder=3, clip_on=False))
+                start = j
+        ax.set_xlim(-0.55, n - 0.45)
+        ax.set_ylim(len(order[10]) - 0.45, -0.55)
+    # colour key under the smaller (term 9) matrix
+    fig.subplots_adjust(left=0.115, right=0.995, top=0.74, bottom=0.01, wspace=0.25)
+    fig.text(0.005, 0.99, TERMS[9], fontsize=26, fontweight="bold", va="top")
+    fig.text(axes[1].get_position().x0 - 0.1, 0.99, TERMS[10], fontsize=26, fontweight="bold", va="top")
+    box = axes[0].get_position()
+    key_ax = fig.add_axes([box.x0 + 0.27 * box.width, box.y0 + 0.004, 0.55 * box.width, 0.024])
+    key_ax.imshow(np.linspace(0, 100, 256)[None, :], cmap=cmap, aspect="auto", extent=(0, 100, 0, 1))
+    key_ax.set_xticks([])
+    key_ax.set_yticks([])
+    key_ax.grid(visible=False)
+    for side in key_ax.spines.values():
+        side.set_visible(False)
+    key_ax.text(-2, 0.5, "0%", ha="right", va="center", fontsize=19)
+    key_ax.text(102, 0.5, "100%", ha="left", va="center", fontsize=19)
+    key_ax.set_title("% of votes where two groups agree", fontsize=18, color="#555555", pad=10)
+    save(fig, "p3_who_votes_with_whom.png")
+    return tables
 
 
 # --------------------------------------------------------------------------- #
@@ -360,9 +457,11 @@ def main():
     group_names = pd.read_csv(RAW_DIR / "groups.csv.gz").set_index("code")["short_label"]
 
     q1(groups, countries, defections)
-    rows = q2({t: pd.read_parquet(P / f"q2_map_t{t}.parquet") for t in (9, 10)})
-    print("coalition guessed right (nothing / country / group):", {t: [round(v) for v in r] for t, r in rows.items()})
-    q3(votes, groups, countries, load_member_votes(), defections)
+    mv = load_member_votes()
+    tables = q2({t: pd.read_parquet(P / f"q2_map_t{t}.parquet") for t in (9, 10)}, mv, votes)
+    for t, table in tables.items():
+        print(f"who votes with whom, term {t}:\n{table.round(0).to_string()}")
+    q3(votes, groups, countries, mv, defections)
     q4(pd.read_parquet(P / "amendments.parquet"), group_names)
 
 
