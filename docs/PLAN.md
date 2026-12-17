@@ -299,7 +299,7 @@ Result: country AI 0.68 → 0.79 in the 12 months after, groups stable (~0.9); g
 term (0.72 → 0.70). Described as a temporary convergence, not as caused by the invasion.
 Figures: `q3_timeline.png`, `q3_ukraine_before_after.png`.
 
-**50_forecast (Q4)** [PROPOSED 16 Dec, after checking the data: team to approve]
+**50_forecast (Q4)** [APPROVED and BUILT 17 Dec: results in README and the notebook]
 
 *Data check (release 2026-12-12).* Authors and results exist only from 2024-01-15. Migration-only
 gives **82 amendment votes** (22 adopted), and **69 of them come from two resolutions voted on

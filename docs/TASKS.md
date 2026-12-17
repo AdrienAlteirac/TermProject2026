@@ -58,12 +58,10 @@ of conclusion.
 
 ### Phase 4: forecast (C)
 
-- [ ] Amendment votes from 2024 on, joined with `amendment_authors_votes` and `amendment_urls`
-- [ ] Create `data/manual/amendment_direction.csv` with an empty `direction` column
-- [ ] Fill in directions by hand (restrictive / protective / neutral), migration amendments only.
-  AI may suggest, a person checks every row. **Biggest manual task: start early.**
-- [ ] `50_forecast`: baseline vs decision tree (depth 3) vs logistic regression, time-based
-  split, accuracy + F1. Inputs never include vote counts or group positions.
+- [x] `src/amendments.py`: all amendments since 2024 with authors (5,180) + group backing (40,359 rows)
+- [x] `50_forecast`: baseline vs decision tree (depth 3) vs logistic regression, time-based
+  split, accuracy + macro F1, overall and migration-only. Inputs never include vote counts or group positions.
+- [ ] (optional, dropped from the model) direction labels for the 82 migration amendments
 
 ## Thursday 17 Dec: product and poster
 
