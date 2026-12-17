@@ -158,6 +158,15 @@ def main() -> None:
                             for suffix, col in (("", "mean"), ("_lo", "ci_low"), ("_hi", "ci_high"))}}
                         for h in series["group_ai"].index]
 
+    # The same two measures before and after the invasion: one year on each side, then the whole term
+    data["invasion"] = {}
+    for label, months in (("year", 12), ("term", None)):
+        w = Q.compare_windows(vt, str(UKRAINE.date()), months, months, metrics=("group_ai", "country_ai")).set_index("metric")
+        data["invasion"][label] = {
+            "votes": [int(w["n_before"].iloc[0]), int(w["n_after"].iloc[0])],
+            "groups": [round(w.loc["group_ai", c], 3) for c in ("mean_before", "mean_after")],
+            "countries": [round(w.loc["country_ai", c], 3) for c in ("mean_before", "mean_after")]}
+
     # ---- Q4: who wrote the amendment, does it pass, who backs it ------------ #
     am = pd.read_parquet(PROCESSED_DIR / "amendments.parquet")
     support = pd.read_parquet(PROCESSED_DIR / "amendment_group_support.parquet")
@@ -189,6 +198,8 @@ def main() -> None:
         "id": int(v.vote_id), "date": str(v.timestamp.date()), "title": v.display_title,
         "kind": "final" if v.is_main else ("amendment" if v.is_amendment else "part"),
         "result": v.result if isinstance(v.result, str) else None,
+        "number": v.amendment_number if isinstance(v.amendment_number, str) else None,      # e.g. "12" or "Am 12"
+        "subject": v.amendment_subject if isinstance(v.amendment_subject, str) else None,   # the part of the text it changes
         "counts": [int(v.count_for), int(v.count_against), int(v.count_abstention), int(v.count_did_not_vote)],
         "group_ai": round(vt.loc[v.vote_id, "group_ai"], 2), "country_ai": round(vt.loc[v.vote_id, "country_ai"], 2),
         "groups": by_group[v.vote_id], "countries": by_country[v.vote_id],

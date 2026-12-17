@@ -208,12 +208,14 @@ else is rejected.
 `docs/index.html` is a static page, made to be served by GitHub Pages. It replaces the Streamlit
 dashboard of the first plan, because GitHub Pages cannot run Python.
 
-- **What it shows:** a scroll-through tour that follows Hanane's storytelling deck, with real data:
-  the map of the 27 countries, who makes EU laws, the hemicycle of real seats, each MEP's three
-  identities (country, national party, group), a "now you vote" moment on the real Asylum Pact vote,
-  the two patterns (group or country), then Poland. After it, four question cards lead to five things
-  to explore: unity of groups and countries, the map of coalitions, the timeline around the invasion
-  of Ukraine with a country picker, who backs whose amendments, and all 490 migration votes.
+- **What it shows:** the question and its short answer on the first screen, then a scroll-through tour
+  that follows Hanane's storytelling deck with real data (map, law-making, hemicycle of real seats, an
+  MEP's three loyalties, "now you vote" on the Asylum Pact, Poland), the four answers, and five parts
+  to explore: groups or countries, the voting map, before and after the invasion of Ukraine,
+  amendments by author, and the 490 votes sorted by text.
+- **Your country:** the visitor picks a country once (list or map) and every chart shows its MEPs in gold.
+- **Plain numbers:** the page says "94 of 100 MEPs vote the same way" instead of an Agreement Index of
+  0.92. It is an exact conversion, not an estimate: share = (2 × index + 1) ÷ 3 (`same()` in `app.js`).
 - **The 2-minute talk:** Hanane's presentation is kept as it is in `docs/story/` (clicker, auto mode,
   speaker notes), linked from the menu. Its MEPs and votes are illustrative; the app's are real.
 - **One look:** same colours and fonts as the deck. Fonts and the map are bundled in `docs/site/`,
