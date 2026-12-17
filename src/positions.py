@@ -1,6 +1,6 @@
 """
 Step 3 of the pipeline: how each group, country and national party voted
-(docs/PLAN.md, section 2.4 D, E, F).
+(docs/METHODS.md, rules D, E, F).
 
 For one unit (group, country or national party) on one vote we count its present
 members: FOR, AGAINST, ABSTENTION. Absent members (DID_NOT_VOTE) are counted apart
@@ -50,7 +50,7 @@ def load_member_votes() -> pd.DataFrame:
 
 def plurality(table: pd.DataFrame) -> pd.Series:
     """Most common choice of each row (FOR / AGAINST / ABSTENTION).
-    A tie, or no present member, gives NaN (2.4 D)."""
+    A tie, or no present member, gives NaN (rule D)."""
     counts = table[COUNT_COLUMNS]
     top = counts.max(axis=1)
     n_at_top = counts.eq(top, axis=0).sum(axis=1)
@@ -59,7 +59,7 @@ def plurality(table: pd.DataFrame) -> pd.Series:
 
 
 def agreement_index(table: pd.DataFrame) -> pd.Series:
-    """AI = (max - (n - max) / 2) / n, with n the present members (2.4 E)."""
+    """AI = (max - (n - max) / 2) / n, with n the present members (rule E)."""
     counts = table[COUNT_COLUMNS]
     n = counts.sum(axis=1)
     top = counts.max(axis=1)
@@ -87,7 +87,7 @@ def unit_positions(mv: pd.DataFrame, unit: str) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------- #
-# 3. Defections (2.4 F)
+# 3. Defections (rule F)
 # --------------------------------------------------------------------------- #
 
 def rest_of_unit(present: pd.DataFrame, unit: str) -> pd.DataFrame:

@@ -1,24 +1,18 @@
-# Rebuilt A0 poster: release note
+# Poster and charts
 
-The poster was rebuilt from the designer brief on 17 Dec 2026, as a copy. The original Canva design is unchanged.
-
-## Deliverables
-
-| What | Where |
+| Files | What they are |
 |---|---|
-| Editable Canva copy | https://www.canva.com/d/FwSJsDbCi0wn0ZB (design `DAHd-XQuk3A`) |
-| Original, untouched | https://www.canva.com/d/NKy8zWaswjLZ73- (design `DAHd-Mx6Bfo`) |
-| Print PDF (A0, one page, tagged) | `docs/poster/rebuilt/poster_A0_print.pdf` |
-| The two plotted figures | `docs/poster/a0/brief_1_cohesion.png`, `brief_4_poland_epp.png` (`make poster`) |
-
-There is one PDF. It is tagged, has a title, and the charts carry alt text in Canva. It serves for both print and screen.
+| [`rebuilt/poster_A0_print.pdf`](rebuilt/poster_A0_print.pdf) | the poster, ready to print: A0 portrait, one page |
+| `a0/brief_1_cohesion.png`, `a0/brief_4_poland_epp.png` | its two charts, drawn at their printed size (`make poster`) |
+| `a0/p1` to `a0/p8` | a fuller set at print size, to answer questions (`make poster`) |
+| `q1_` to `q4_` | the charts of the notebooks, one prefix per question (`make analysis`) |
 
 ## Numbers: all recomputed from the repository data
 
-Every number in the brief was recomputed from `data/processed/` with the project's own code before layout. All of them match except the wording point below.
+Every number on the poster was recomputed from `data/processed/` with the project's own code before layout.
 
 - **Section 1:**
-  - **Agreement Index:** 0.89 / 0.71 (383 roll calls) and 0.92 / 0.58 (107). The 0.58 is 0.5848.
+  - **Agreement Index:** 0.89 / 0.71 (383 roll calls) and 0.92 / 0.58 (107).
   - **Two resolutions = 86 of 107 votes:** Ceuta 69 and narco-trafficking 17.
 - **Section 2:**
   - **Cluster assignment rates:** 78/79/98 and 42/49/97.
@@ -33,10 +27,8 @@ Every number in the brief was recomputed from `data/processed/` with the project
   - **Departure rates:** Polish 2.4% → 7.0%; others 6.4% → 6.2%.
 - **Section 5:**
   - **Data:** 82 of 5,180 amendments concern migration. The test set has 1,555 amendments (69 on migration) and 12,108 pairs (552 on migration).
-  - **Macro F1:** exactly as in the brief. 0.76 is 0.765; 0.42 is 0.415.
+  - **Macro F1:** 0.76 is 0.765; 0.42 is 0.415.
   - **The 69 migration test amendments** all come from two resolutions on 17 Sep 2026.
-
-**One wording change:** the brief's caption said "13 legislative procedures". The 13 procedures include a resolution (RSP), a discharge (DEC) and international agreements (NLE), so the poster says "13 procedures".
 
 ## What was checked in the exported PDF
 
@@ -53,6 +45,4 @@ Every number in the brief was recomputed from `data/processed/` with the project
 
 - **Physical print:** no 100% print of the densest section, no 1 m and 2 m viewing test, no grayscale print.
 - **Screen reader:** the PDF's reading order was not tested with one.
-- **Reader tests:** the brief's 5-second and 30-second tests and the "what does 0.76 mean" question need real people who haven't seen the poster.
-- **Prose length:** about 290 words, a little above the brief's 220–280. The optional Poland departure sentence (about 40 words) can be cut first.
-- **Hanane's surname** still needs her own check.
+- **Reader tests:** can somebody who has never seen the poster name its main point in 5 seconds, and say what 0.76 measures?

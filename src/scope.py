@@ -1,11 +1,10 @@
 """
-Step 2 of the pipeline: keep only migration votes (docs/PLAN.md, section 2.4 C).
+Step 2 of the pipeline: keep only migration votes (docs/METHODS.md, rule C).
 
 A vote is a migration vote if (lists in src/config.py):
     it has a migration OEIL subject,
     OR it has a migration EuroVoc concept AND a migration word in its title.
-EuroVoc alone is too broad: whole EU budgets carry a migration concept
-(decided 16 Dec, issue #2). The LIBE committee is recorded but never selects a vote.
+EuroVoc alone is too broad: whole EU budgets carry a migration concept. The LIBE committee is recorded but never selects a vote.
 
 Output (data/processed/):
     mig_votes.parquet         one row per migration vote
@@ -117,7 +116,7 @@ def build_mig_member_votes(mig_votes: pd.DataFrame) -> pd.DataFrame:
         pieces.append(chunk[chunk["vote_id"].isin(wanted)])
     mv = pd.concat(pieces, ignore_index=True)
 
-    # 2.4 A: FOR +1, AGAINST -1, ABSTENTION 0, DID_NOT_VOTE NaN
+    # Rule A: FOR +1, AGAINST -1, ABSTENTION 0, DID_NOT_VOTE NaN
     mv["value"] = mv["position"].map(VOTE_VALUE)
     mv["term"] = mv["vote_id"].map(mig_votes.set_index("vote_id")["term"])
     mv["national_party_id"] = mv["national_party_id"].astype("Int64")

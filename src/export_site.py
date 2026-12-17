@@ -206,7 +206,9 @@ def main() -> None:
     } for v in votes.sort_values("timestamp", ascending=False).itertuples()]
 
     SITE_DIR.mkdir(parents=True, exist_ok=True)
-    text = "// Written by src/export_site.py. Do not edit by hand.\nwindow.DATA = " + \
+    text = "// Written by src/export_site.py. Do not edit by hand.\n" \
+           "// Data source: HowTheyVote.eu (Open Database License, https://opendatacommons.org/licenses/odbl/1-0/).\n" \
+           "// This file is a database built from it, shared under the same license.\nwindow.DATA = " + \
            json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
     (SITE_DIR / "data.js").write_text(text, encoding="utf-8")
     print(f"wrote docs/site/data.js ({len(text) / 1e6:.2f} MB): {len(data['votes'])} votes, "

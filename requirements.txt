@@ -1,32 +1,23 @@
-# Tested with Python 3.14 (64-bit) on Windows 11 (14 Dec 2026) and Linux (15 Dec 2026).
-# Install inside the project venv:  python -m pip install -r requirements.txt
+# Tested with Python 3.14 (64-bit) on Linux and Windows 11.
+# Install inside the project's virtual environment: see README.md
 
-# Data loading and wrangling
+# Data
 pandas==3.1.2
 numpy==2.5.5
-polars==2.2.0
-duckdb==2.0.1
-pyarrow==26.0.1
-tqdm==4.70.1
+pyarrow==26.0.1        # reads and writes the Parquet tables
 
 # Analysis
 scipy==1.18.1
 scikit-learn==1.10.0
-statsmodels==0.15.0
-networkx==3.7
 
-# Plots
+# Charts and maps
 matplotlib==3.11.2
-seaborn==0.13.2
-plotly==7.2.0
-geopandas==1.2.1    # maps (reads the Natural Earth country shapes)
+geopandas==1.2.1
 shapely==2.2.0
-pyproj==3.8.0
-pyogrio==0.13.0
 
-# Dashboard
-streamlit==1.68.0
-
-# Jupyter notebooks inside VS Code
+# Notebooks
 ipykernel==7.4.0
-nbconvert==7.18.0   # runs the notebooks from the command line (make analysis)
+nbconvert==7.18.0      # runs them from the command line (make analysis)
+
+# Tests
+pytest==9.2.0

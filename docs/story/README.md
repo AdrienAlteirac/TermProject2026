@@ -7,7 +7,7 @@ A two-minute, five-scene interactive presentation. It introduces the research qu
 The site is plain HTML, CSS, JavaScript and SVG, with no build step and no external requests. Fonts and map data are bundled in `assets/`, so it works fully offline.
 
 ```
-eu-storytelling/
+story/
 ├── index.html          the five scenes + sources panel
 ├── styles.css          visual identity, scene layouts, transitions
 ├── script.js           animations, interactions, navigation, auto mode
@@ -25,7 +25,7 @@ eu-storytelling/
 **Option B (recommended for the real talk):** serve the folder:
 
 ```bash
-cd eu-storytelling
+cd docs/story
 python3 -m http.server 8000
 # then open http://localhost:8000
 ```
@@ -70,7 +70,7 @@ In auto mode, nothing is chosen in the vote. You can still click a vote option w
 - **Illustrative content is labelled on screen:** all MEPs, seat counts, votes, voting patterns, the crisis scenario and the Q1–Q4 visuals are fictional. No research findings, accuracies or causal claims are shown.
 - Scene 3 uses **real party → group links** for the 2024–2029 term (e.g. CDU → EPP, Fratelli d'Italia → ECR, Movimento 5 Stelle → The Left, Polska 2050 → Renew Europe). Affiliations can change during a term, so recheck them on [europarl.europa.eu/meps](https://www.europarl.europa.eu/meps/en/home) close to the talk.
 - Q3 event markers are real events, shown for context only: COVID-19 (2020), Russia's full-scale invasion of Ukraine (Feb 2022), and the Parliament's April 2024 vote on the Pact on Migration and Asylum.
-- Scene 5 dataset figures (25,962 roll-call votes, ≈18.4 million records, Jul 2019–Nov 2026, two terms) come from your project. They are labelled as the original dataset before migration filtering. HowTheyVote.eu's public counter changes weekly, so the site does not cross-check them.
+- Scene 5 dataset figures (25,962 roll-call votes, ≈18.4 million records, Jul 2019–Nov 2026, two terms) come from our project. They are labelled as the original dataset before migration filtering. HowTheyVote.eu's public counter changes weekly, so the site does not cross-check them.
 - The map shows the EU-27 only. The UK, Switzerland and Norway are drawn as non-EU context. Overseas regions (e.g. the Canary Islands, French overseas departments) are left off for readability, and the tag on screen says so.
 
 ## Rebuilding the map (optional)
