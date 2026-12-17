@@ -108,6 +108,42 @@ one place, `src/scope.py`, and every analysis uses it. Hand-checked exclusions a
 
 The full data model and definitions are in [`docs/PLAN.md`](docs/PLAN.md).
 
+## Methods
+
+**Agreement Index** (Hix, Noury and Roland, 2005). For one vote and one group (or one country), it is 1
+when every member present votes the same way and 0 when they split evenly between for, against and
+abstain. We average it over votes. Absent MEPs are left out, never counted as abstaining.
+
+**Defections.** An MEP defects when they vote differently from the majority of their group. We then
+look at who they sided with: their national party, their country, both, or nobody.
+
+**PCA and k means.** For each term we build a table with one row per MEP and one column per vote.
+PCA turns it into a two dimensional map where MEPs who vote alike sit close together. K means then
+cuts the map into coalitions, and the silhouette score tells us how many fit best. We compare the
+coalitions with groups and countries using the Adjusted Rand Index and a simple "guess the coalition"
+score.
+
+**Before and after the invasion.** We compare 6, 12 and 18 months before and after 24 February 2022,
+and the whole term, always inside the same Parliament so that the MEPs are the same. 95% confidence
+intervals come from a bootstrap that resamples whole legislative texts, because votes on the same text
+are not independent. A placebo test repeats the comparison at the start of every quarter to see if
+the invasion date really stands out.
+
+**Prediction.** The models only see what is known before the vote. The oldest 70% of amendments train
+them and the newest 30% test them, like a real forecast. We report macro F1, which stays fair even
+though most amendments are rejected: always guessing "rejected" already gets a high accuracy.
+
+## Limitations
+
+We describe associations, not causes. Parliament votes on different texts at different times, so a
+change in cohesion can simply reflect the agenda: the year after the invasion holds only 47 votes on
+13 texts. The 2019 and 2024 Parliaments have different MEPs and groups, which is why every event
+comparison stays inside one term. Topic labels belong to a whole legislative file, so a few votes may
+only partly concern migration. Q4 works on a different population (all 5,180 amendments since 2024)
+from Q1 to Q3 (the 490 migration votes), and its 69 migration test amendments come from two
+resolutions voted on the same day, far too few to judge migration alone. Finally, roll call votes show
+how MEPs voted, not why.
+
 ## Repository structure
 
 ```
@@ -195,3 +231,6 @@ highlight its MEPs everywhere.
 ## Acknowledgements
 
 Vote data: [HowTheyVote.eu](https://howtheyvote.eu). Country shapes: Natural Earth.
+
+Hix, S., Noury, A. and Roland, G. (2005). Power to the parties: cohesion and competition in the
+European Parliament, 1979 to 2001. *British Journal of Political Science*, 35(2), 209 to 234.
