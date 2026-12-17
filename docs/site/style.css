@@ -85,7 +85,7 @@ p { margin: 0.8rem 0 0; max-width: 62ch; }
 /* ---- Explorer panels ------------------------------------------------------ */
 .panel {
   background: var(--card); border-radius: 28px; max-width: 1060px;
-  margin: clamp(2rem, 6vw, 5rem) auto; padding: clamp(1.4rem, 4vw, 3.2rem);
+  margin: clamp(2rem, 6vw, 5rem) auto; padding: 3rem;
   width: calc(100% - 2 * clamp(0.6rem, 3vw, 2rem));
 }
 .panel svg { width: 100%; height: auto; margin-top: 1.2rem; overflow: visible; }
@@ -163,6 +163,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .tour { display: flex; flex-direction: column-reverse; }
   .step { min-height: 70vh; justify-content: flex-start; padding-top: 1.5rem; }
   .step-first { min-height: 60vh; }
+  .panel { padding: 1.4rem; }
   .vote-layout { grid-template-columns: 1fr; }
   .vote-list { max-height: 300px; }
   .topbar .brand { display: none; }
