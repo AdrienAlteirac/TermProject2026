@@ -448,6 +448,99 @@ def q4(am, group_names):
     save(fig, "p8_pass_by_author.png")
 
 
+# --------------------------------------------------------------------------- #
+# Rebuilt poster (designer brief): the main cohesion chart and the Poland chart,
+# drawn at their exact printed width, in Arimo (same letter widths as Arial).
+# --------------------------------------------------------------------------- #
+
+MM = 1 / 25.4                    # one millimetre in inches
+GROUP_BLUE, NATION_ORANGE, DARK, MID_GREY = "#175998", "#a34412", "#2b2740", "#77748a"
+BRIEF_STYLE = {"font.family": "Arimo", "axes.grid": False, "hatch.linewidth": 2.5, "axes.spines.left": False,
+               "axes.spines.bottom": False}
+
+
+def brief_cohesion(groups, countries, votes):
+    """Section 1: Agreement Index of political groups vs national delegations, one pair of bars
+    per term, on one 0-1 scale. 781 mm wide = the full poster width inside the margins."""
+    real = groups[~groups["group_code"].isin(NO_GROUP_LINE)]
+    ai = pd.DataFrame({"groups": real.groupby("term")["ai"].mean(),
+                       "delegations": countries.groupby("term")["ai"].mean()})
+    n = votes.groupby("term").size()
+    periods = {9: ("2019\u20132024", f"{n[9]} roll calls"),
+               10: ("2024\u20132026", f"partial term \u00b7 {n[10]} roll calls")}
+    width, height = 781 * MM, 5.3
+    bar_start, bar_len = 11.8, 17.4            # inches: where 0 is, and how long 1.0 is
+    with plt.rc_context(BRIEF_STYLE):
+        fig = plt.figure(figsize=(width, height))
+        ax = fig.add_axes([bar_start / width, 0.21, bar_len / width, 0.77])
+        ax.set_xlim(0, 1)
+        ax.set_ylim(4.6, -0.2)
+        for x in (0, 0.5, 1):
+            ax.axvline(x, color="#dcdae3", linewidth=2, zorder=0)
+        ys = {9: (0.45, 1.35), 10: (2.85, 3.75)}
+        for term in (9, 10):
+            for y, key, colour, name in ((ys[term][0], "groups", GROUP_BLUE, "Political groups"),
+                                         (ys[term][1], "delegations", NATION_ORANGE, "National delegations")):
+                v = ai.loc[term, key]
+                # national delegations also get a light hatching, so the pairs stay apart in grayscale
+                ax.barh(y, v, height=0.72, color=colour, zorder=2, linewidth=0,
+                        hatch="//" if key == "delegations" else None, edgecolor="#e9c3ae")
+                ax.text(v + 0.012, y, f"{v:.2f}", va="center", fontsize=42, fontweight="bold", color=DARK)
+                ax.text(-0.012, y, name, va="center", ha="right", fontsize=32, color=DARK)
+            mid = sum(ys[term]) / 2
+            first, second = periods[term]
+            ax.text(-11.6 / bar_len, mid - 0.22, first, va="center", ha="left", fontsize=34,
+                    fontweight="bold", color=DARK, transform=ax.get_yaxis_transform())
+            ax.text(-11.6 / bar_len, mid + 0.3, second, va="center", ha="left", fontsize=28, color=DARK,
+                    transform=ax.get_yaxis_transform())
+        ax.set_xticks([0, 0.5, 1], ["0", "0.5", "1"])
+        ax.tick_params(axis="x", labelsize=26, colors="#55526a", length=0, pad=10)
+        ax.set_yticks([])
+        ax.set_xlabel("Agreement Index", fontsize=26, color="#55526a", labelpad=8)
+        fig.savefig(OUT / "brief_1_cohesion.png", dpi=DPI)
+        plt.close(fig)
+    print("saved docs/poster/a0/brief_1_cohesion.png")
+    return ai.round(2), n
+
+
+def brief_poland(votes, mv):
+    """Section 4: EPP ballots in favour on the nine final Asylum Pact votes (10 April 2024),
+    Polish and German EPP members and all EPP members. 380 mm wide = one poster column."""
+    pact = votes[(votes["timestamp"].dt.date == pd.Timestamp("2024-04-10").date()) & votes["is_main"]
+                 & ~votes["display_title"].str.startswith("Agreement")]
+    cast = mv[mv["vote_id"].isin(pact["vote_id"]) & mv["position"].isin(CHOICES)
+              & (mv["group_code"] == "EPP")]               # ballots: FOR, AGAINST or ABSTENTION
+    rows = [("Polish EPP members", cast["country_code"] == "POL", DARK),
+            ("German EPP members", cast["country_code"] == "DEU", DARK),
+            ("All EPP members", cast["country_code"].notna(), MID_GREY)]
+    table = [(name, int((cast.loc[sel, "position"] == "FOR").sum()), int(sel.sum()), colour)
+             for name, sel, colour in rows]
+    width, height = 380 * MM, 3.9
+    bar_start, bar_len = 4.75, 5.6
+    with plt.rc_context(BRIEF_STYLE):
+        fig = plt.figure(figsize=(width, height))
+        ax = fig.add_axes([bar_start / width, 0.25, bar_len / width, 0.72])
+        ax.set_xlim(0, 100)
+        ax.set_ylim(2.55, -0.5)
+        for x in (0, 50, 100):
+            ax.axvline(x, color="#dcdae3", linewidth=2, zorder=0)
+        for y, (name, yes, total, colour) in enumerate(table):
+            share = 100 * yes / total
+            ax.barh(y, share, height=0.62, color=colour, zorder=2)
+            ax.text(-1.5, y, name, va="center", ha="right", fontsize=30, color=DARK)
+            ax.text(100 + 28, y, f"{share:.0f}%", va="center", ha="right", fontsize=40,
+                    fontweight="bold", color=DARK)
+            ax.text(100 + 80, y, f"{yes:,} of {total:,}", va="center", ha="right", fontsize=28, color=DARK)
+        ax.set_xticks([0, 50, 100], ["0", "50", "100%"])
+        ax.tick_params(axis="x", labelsize=26, colors="#55526a", length=0, pad=10)
+        ax.set_yticks([])
+        ax.set_xlabel("Share of ballots in favor", fontsize=26, color="#55526a", labelpad=8)
+        fig.savefig(OUT / "brief_4_poland_epp.png", dpi=DPI)
+        plt.close(fig)
+    print("saved docs/poster/a0/brief_4_poland_epp.png")
+    return [(name, yes, total, round(100 * yes / total)) for name, yes, total, _ in table], len(pact)
+
+
 def main():
     P = PROCESSED_DIR
     votes = pd.read_parquet(P / "mig_votes.parquet")
@@ -463,6 +556,8 @@ def main():
         print(f"who votes with whom, term {t}:\n{table.round(0).to_string()}")
     q3(votes, groups, countries, mv, defections)
     q4(pd.read_parquet(P / "amendments.parquet"), group_names)
+    print("brief, section 1:", brief_cohesion(groups, countries, votes))
+    print("brief, section 4:", brief_poland(votes, mv))
 
 
 if __name__ == "__main__":
