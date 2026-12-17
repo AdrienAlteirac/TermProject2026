@@ -89,8 +89,27 @@ Everything comes from one source, HowTheyVote.eu, published as 19 linked tables.
 | **3.** Did the invasion change it? | same as question 1, with the date of each vote | the 383 votes of 2019–2024 for before and after; all 490 for the timeline |
 | **4.** Can we predict amendments? | `votes` (the result) + `amendment_authors_votes` (who wrote it) + `member_votes` (which groups backed it) | 5,180 amendments on all topics since January 2024, 82 on migration |
 
-Country names and group names come from `countries` and `groups`, and the maps use
-[separate border files](#sources-and-licences). Every column is described in
+<details>
+<summary>What is in each table</summary>
+
+| Table | One row is | Used for |
+|---|---|---|
+| `votes` | a roll-call vote: date, title, result, counts, whether it is the final vote | everything |
+| `member_votes` | one MEP on one vote, with their country, group and position on that day | questions 1 to 4 |
+| `oeil_subject_votes` | a vote and its official subject code | finding the migration votes |
+| `eurovoc_concept_votes` | a vote and its EuroVoc keyword | finding the migration votes |
+| `responsible_committee_votes` | a vote and the committee in charge | checking the migration votes |
+| `national_parties` | a national party | who MEPs follow when they break, Poland |
+| `amendment_authors_votes` | an amendment and who wrote it | question 4 |
+| `members`, `countries`, `groups` | an MEP, a country, a group | names on the maps and in the web app |
+
+`make data` downloads the raw files into `data/raw/`; they are too big for Git (`member_votes` alone is about
+850 MB once unzipped). From them, `src/` builds smaller tables in `data/processed/`:
+[the list is here](docs/METHODS.md#2-tables-we-build).
+
+</details>
+
+The maps use [separate border files](#sources-and-licences). Every column is described in
 [Data and methods](docs/METHODS.md#1-source-data).
 
 ## What these results cannot say
