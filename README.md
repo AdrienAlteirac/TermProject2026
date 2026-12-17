@@ -87,10 +87,23 @@ it; anything else is rejected.
 
 Source: [HowTheyVote.eu open data](https://github.com/HowTheyVote/data/releases/latest), release of
 12 December 2026: 25,962 roll-call votes and 18.4 million individual MEP votes, in 19 tables.
-The two that matter most:
+The tables we use:
 
-- `votes`: one row per roll-call vote (date, title, result, counts, whether it is the final vote).
-- `member_votes`: one row per MEP per vote, with the MEP's country, group and position on that day.
+| Table | One row is | Used for |
+|---|---|---|
+| `votes` | a roll call vote (date, title, result, counts, whether it is the final vote) | everything |
+| `member_votes` | one MEP on one vote, with their country, group and position on that day | Q1, Q2, Q3 |
+| `oeil_subject_votes` | a vote and its official subject code | finding the migration votes |
+| `eurovoc_concept_votes` | a vote and its EuroVoc topic label | finding the migration votes |
+| `responsible_committee_votes` | a vote and the committee in charge | checking the migration scope |
+| `national_parties` | a national party | defections by party, Poland |
+| `amendment_authors_votes` | an amendment and who wrote it | Q4 |
+| `members`, `countries`, `groups` | an MEP, a country, a group | names on the maps and in the web app |
+
+The raw files are downloaded by `make data` into `data/raw/` and are not stored in this repository
+(`member_votes` alone is about 850 MB). From them, `src/` builds the tables in `data/processed/`: the
+490 migration votes and every MEP's vote on them, the positions of groups, countries and national
+parties on each vote, the defections, and the amendment tables for Q4.
 
 **Migration scope.** A vote is about migration if it has a migration subject code (OEIL), or a
 migration EuroVoc concept together with a migration word in its title. This keeps 490 votes
