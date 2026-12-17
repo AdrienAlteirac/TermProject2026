@@ -42,9 +42,10 @@ def period_of(timestamps: pd.Series) -> pd.Series:
 # 1. The hemicycle: one seat per MEP on the day of one real vote
 # --------------------------------------------------------------------------- #
 
-def seats_of(vote_id: int, mv: pd.DataFrame, names: pd.Series, group_position: pd.Series) -> list:
-    """Every MEP listed on that vote: name, country, group, what they voted,
-    and whether that differs from their group's position (NI: never judged)."""
+def seats_of(vote_id: int, mv: pd.DataFrame, names: pd.Series, parties: pd.Series,
+             group_position: pd.Series) -> list:
+    """Every MEP listed on that vote: name, country, national party, group, what they
+    voted, and whether that differs from their group's position (NI: never judged)."""
     rows = mv[mv["vote_id"] == vote_id]
     seats = []
     for r in rows.itertuples():
@@ -52,6 +53,7 @@ def seats_of(vote_id: int, mv: pd.DataFrame, names: pd.Series, group_position: p
         judged = r.position in CHOICES and r.group_code not in NO_GROUP_LINE and pd.notna(line)
         seats.append({
             "n": names.get(r.member_id, "?"), "c": r.country_code, "g": r.group_code,
+            "q": parties.get(r.national_party_id, "Independent") if pd.notna(r.national_party_id) else "Independent",
             "p": SHORT[r.position], "b": int(judged and r.position != line),   # b = broke from the group
         })
     return seats
@@ -79,11 +81,19 @@ def main() -> None:
     members = read_raw("members")
     names = (members["first_name"] + " " + members["last_name"]).set_axis(members["id"])
     group_labels = read_raw("groups").set_index("code")["short_label"].to_dict()
-    country_labels = read_raw("countries").set_index("code")["label"].to_dict()
+    country_table = read_raw("countries")
+    country_labels = country_table.set_index("code")["label"].to_dict()
+    parties = read_raw("national_parties").set_index("id")["label"]          # full name of each national party
+    # Size of the whole dataset, before we keep the migration votes (a few seconds: 18 million rows)
+    all_votes = len(read_raw("votes", usecols=["id"]))
+    all_mep_votes = sum(len(chunk) for chunk in read_raw("member_votes", usecols=["vote_id"], chunksize=2_000_000))
     group_position = groups.set_index(["vote_id", "group_code"])["position"]
 
     data = {"release": (RAW_DIR / "DOWNLOADED.txt").read_text().split()[1],
             "groups": group_labels, "countries": country_labels,
+            "iso2": country_table.set_index("iso_alpha_2")["code"].to_dict(),      # the map uses 2-letter codes
+            "totals": {"votes": all_votes, "mep_votes": all_mep_votes,
+                       "first": str(votes["timestamp"].min().date()), "last": str(votes["timestamp"].max().date())},
             "counts": {"votes": len(votes), "main": int(votes["is_main"].sum()),
                        "amendments": int(votes["is_amendment"].sum()),
                        "mep_votes": len(mv), "term9": int((votes["term"] == 9).sum()),
@@ -96,8 +106,8 @@ def main() -> None:
     pact = votes[(votes["timestamp"].dt.date == pd.Timestamp("2024-04-10").date()) & votes["is_main"]
                  & (votes["display_title"] == "Asylum and migration management")]["vote_id"].iloc[0]
     data["hemicycle"] = {
-        "now": {"vote": vote_card(newest, votes), "seats": seats_of(newest, mv, names, group_position)},
-        "pact": {"vote": vote_card(pact, votes), "seats": seats_of(pact, mv, names, group_position)},
+        "now": {"vote": vote_card(newest, votes), "seats": seats_of(newest, mv, names, parties, group_position)},
+        "pact": {"vote": vote_card(pact, votes), "seats": seats_of(pact, mv, names, parties, group_position)},
     }
 
     # ---- Q1: how united is each group and each country, per term ------------ #

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>United by ideology or divided by borders? · EP migration voting</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Shared SVG definitions (flags as fills, markers). Kept rendered (0×0) so patterns work everywhere. -->
+<svg class="defs" width="0" height="0" aria-hidden="true">
+  <defs>
+    <pattern id="flag-FR" patternContentUnits="objectBoundingBox" width="1" height="1">
+      <rect width=".34" height="1" fill="#0055A4"/><rect x=".333" width=".34" height="1" fill="#fff"/><rect x=".666" width=".34" height="1" fill="#EF4135"/>
+    </pattern>
+    <pattern id="flag-DE" patternContentUnits="objectBoundingBox" width="1" height="1">
+      <rect width="1" height=".34" fill="#111"/><rect y=".333" width="1" height=".34" fill="#DD0000"/><rect y=".666" width="1" height=".34" fill="#FFCE00"/>
+    </pattern>
+    <pattern id="flag-IT" patternContentUnits="objectBoundingBox" width="1" height="1">
+      <rect width=".34" height="1" fill="#009246"/><rect x=".333" width=".34" height="1" fill="#fff"/><rect x=".666" width=".34" height="1" fill="#CE2B37"/>
+    </pattern>
+    <pattern id="flag-PL" patternContentUnits="objectBoundingBox" width="1" height="1">
+      <rect width="1" height=".5" fill="#fff"/><rect y=".5" width="1" height=".5" fill="#DC143C"/>
+    </pattern>
+    <marker id="arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b8901c"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#003399"/>
+    </marker>
+    <symbol id="star" viewBox="-1 -1 2 2"><path d="M0,-1 L.2245,-.309 L.951,-.309 L.363,.118 L.588,.809 L0,.382 L-.588,.809 L-.363,.118 L-.951,-.309 L-.2245,-.309Z"/></symbol>
+  </defs>
+</svg>
+
+<div id="viewport">
+  <div id="stage" aria-live="polite">
+
+    <!-- ============ SCENE 1 — One Union, 27 countries ============ -->
+    <section class="scene" id="scene1" data-steps="2" aria-label="Scene 1: One Union, 27 countries">
+      <div class="copy">
+        <div class="kicker"><span>01</span>One Union</div>
+        <h1 class="title">27 countries.<br>Different interests.<br><em>One Union.</em></h1>
+        <ul class="facts">
+          <li class="fact f1">
+            <svg viewBox="0 0 48 48" class="ico"><path d="M6 40h36M10 36V20M18 36V20M30 36V20M38 36V20M6 18l18-10 18 10z" /></svg>
+            <span>Each country has<br><b>its own government</b></span>
+          </li>
+          <li class="fact f2">
+            <svg viewBox="0 0 48 48" class="ico dots"><circle cx="10" cy="24" r="6" fill="#d94a4a"/><circle cx="24" cy="24" r="6" fill="#3a8bd6"/><circle cx="38" cy="24" r="6" fill="#3a9a5b"/></svg>
+            <span>…and <b>its own<br>national parties</b></span>
+          </li>
+          <li class="fact f3">
+            <svg viewBox="0 0 48 48" class="ico"><g transform="translate(24 24)"><use href="#star" width="9" height="9" x="-4.5" y="-21" fill="#c9a227"/><use href="#star" width="9" height="9" x="12" y="-4.5" fill="#c9a227"/><use href="#star" width="9" height="9" x="-4.5" y="12" fill="#c9a227"/><use href="#star" width="9" height="9" x="-21" y="-4.5" fill="#c9a227"/></g></svg>
+            <span>Together, they decide<br><b>common EU policies</b></span>
+          </li>
+        </ul>
+      </div>
+      <svg class="map" id="map" viewBox="0 0 900 860" aria-label="Map of the 27 EU member states">
+        <defs>
+          <radialGradient id="map-fade" cx="50%" cy="50%" r="60%">
+            <stop offset="62%" stop-color="#fff"/><stop offset="100%" stop-color="#000"/>
+          </radialGradient>
+          <mask id="map-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="860"><rect width="900" height="860" fill="url(#map-fade)"/></mask>
+        </defs>
+        <g id="map-context" mask="url(#map-mask)"></g>
+        <g id="map-links"></g>
+        <g id="map-eu"></g>
+        <g id="map-callouts"></g>
+        <g id="map-brussels" class="brussels">
+          <circle r="22" class="halo"/><use href="#star" width="22" height="22" x="-11" y="-11" fill="#c9a227"/>
+          <text y="-30" text-anchor="middle">Brussels</text>
+        </g>
+      </svg>
+      <div class="maptag tag">EU-27 member states · Overseas regions not shown</div>
+      <div class="tooltip" id="map-tip"></div>
+    </section>
+
+    <!-- ============ SCENE 2 — How does Europe make decisions? ============ -->
+    <section class="scene" id="scene2" data-steps="2" aria-label="Scene 2: How does Europe make decisions?">
+      <div class="copy top">
+        <div class="kicker"><span>02</span>Who makes European laws?</div>
+        <h1 class="title">How does Europe<br><em>make decisions?</em></h1>
+      </div>
+      <svg class="olp" viewBox="0 0 1600 900" aria-label="Simplified ordinary legislative procedure">
+        <!-- paths -->
+        <path id="p-com-ep" class="flow" d="M440 500 C 600 500, 720 320, 940 320" marker-end="url(#arrow-blue)"/>
+        <path id="p-com-co" class="flow" d="M440 545 C 600 545, 720 690, 940 690" marker-end="url(#arrow-blue)"/>
+        <g class="nego">
+          <path class="nego-arc a1" d="M1005 432 C 965 480, 965 535, 1005 580" marker-end="url(#arrow-gold)"/>
+          <path class="nego-arc a2" d="M1115 580 C 1155 535, 1155 480, 1115 432" marker-end="url(#arrow-gold)"/>
+          <text x="1060" y="502" text-anchor="middle" class="nego-label">negotiate</text>
+          <text x="1060" y="528" text-anchor="middle" class="nego-label">&amp; amend</text>
+        </g>
+        <path class="adopt" d="M1172 322 C 1270 330, 1320 400, 1345 460" marker-end="url(#arrow-gold)"/>
+        <path class="adopt" d="M1172 688 C 1270 680, 1320 610, 1345 550" marker-end="url(#arrow-gold)"/>
+
+        <!-- Commission -->
+        <g class="inst" id="inst-com" transform="translate(330 520)">
+          <circle r="105" class="disc"/>
+          <g transform="translate(-48 -68)" class="bld">
+            <path d="M0 76h96M8 70V34M24 70V34M40 70V34M56 70V34M72 70V34M88 70V34M0 30L48 4l48 26z"/>
+          </g>
+          <text y="36" class="iname">European</text>
+          <text y="64" class="iname">Commission</text>
+          <text y="150" class="irole">Proposes legislation</text>
+        </g>
+        <!-- Parliament -->
+        <g class="inst" id="inst-ep" transform="translate(1060 320)">
+          <circle r="105" class="disc"/>
+          <g transform="translate(0 -16)" class="bld hemi">
+            <path d="M-56 0 A56 56 0 0 1 56 0"/><path d="M-40 0 A40 40 0 0 1 40 0"/><path d="M-24 0 A24 24 0 0 1 24 0"/><path d="M-66 0h132"/>
+          </g>
+          <text y="28" class="iname">European</text>
+          <text y="56" class="iname">Parliament</text>
+          <text y="-128" class="irole">Represents EU citizens</text>
+        </g>
+        <!-- Council -->
+        <g class="inst" id="inst-co" transform="translate(1060 690)">
+          <circle r="105" class="disc"/>
+          <g transform="translate(0 -40)" class="bld">
+            <ellipse rx="44" ry="18"/>
+            <g class="seats"></g>
+          </g>
+          <text y="14" class="iname">Council of the</text>
+          <text y="42" class="iname">European Union</text>
+          <text y="72" class="irole small">national ministers</text>
+          <text y="146" class="irole">Represents member-state governments</text>
+        </g>
+        <!-- Law seal -->
+        <g class="seal" transform="translate(1410 505)">
+          <circle r="70" class="seal-disc"/>
+          <g class="seal-stars"></g>
+          <text y="-6" text-anchor="middle" class="seal-t">EU law</text>
+          <text y="20" text-anchor="middle" class="seal-s">jointly adopted</text>
+        </g>
+        <!-- Travelling proposals -->
+        <g class="doc" id="doc1"><rect x="-20" y="-26" width="40" height="52" rx="4"/><path d="M-11 -12h22M-11 -2h22M-11 8h14"/></g>
+        <g class="doc" id="doc2"><rect x="-20" y="-26" width="40" height="52" rx="4"/><path d="M-11 -12h22M-11 -2h22M-11 8h14"/></g>
+      </svg>
+      <p class="footnote">Simplified view of the <b>ordinary legislative procedure</b>, the most common way EU laws are adopted. Other procedures exist.<br>
+        Not to be confused with the <b>European Council</b> (EU heads of state or government), which does not adopt laws.</p>
+    </section>
+
+    <!-- ============ SCENE 3 — Inside the European Parliament ============ -->
+    <section class="scene" id="scene3" data-steps="3" aria-label="Scene 3: Inside the European Parliament">
+      <div class="copy top">
+        <div class="kicker"><span>03</span>Inside the European Parliament</div>
+        <h1 class="title">Nationality is <em>not</em><br>the only identity.</h1>
+      </div>
+      <div class="lede l0">MEPs are elected by citizens <b>in their own country</b>…</div>
+      <div class="lede l1">…but sit in <b>transnational political groups</b>.</div>
+      <svg class="hemi" id="hemi" viewBox="0 0 1600 900" aria-label="Illustrative hemicycle">
+        <g id="hemi-labels"></g>
+        <g id="hemi-seats"></g>
+        <g id="hemi-link"></g>
+      </svg>
+      <div class="hemi-note tag">Illustrative: 24 fictional MEPs · not real seat shares<br>(the real Parliament has 720 MEPs in 8 groups + non-attached)</div>
+      <div class="insight" id="insight">
+        <div class="ins i1"><div class="ins-big">1 group,<br>4 countries</div><div class="ins-sub">All four countries have members in the <b>EPP</b> here</div></div>
+        <div class="ins i2"><div class="ins-big">1 country,<br>5 groups</div><div class="ins-sub">French MEPs are <b>spread</b> across groups</div></div>
+      </div>
+      <div class="profile" id="profile" aria-live="polite">
+        <div class="pf-tag">Interactive profile · <b>fictional MEP</b></div>
+        <div class="pf-head"><svg viewBox="0 0 60 60" class="pf-avatar"><circle cx="30" cy="30" r="26" id="pf-flag"/><circle cx="30" cy="30" r="27.5" fill="none" id="pf-ring" stroke-width="5"/></svg>
+          <div><div class="pf-name" id="pf-name">—</div><div class="pf-hint">Fictional · click any seat to explore</div></div></div>
+        <ol class="pf-ids">
+          <li><span class="n">1</span><div><div class="k">Country</div><div class="v" id="pf-country">—</div></div></li>
+          <li><span class="n">2</span><div><div class="k">National party</div><div class="v" id="pf-party">—</div></div></li>
+          <li><span class="n">3</span><div><div class="k">European political group</div><div class="v" id="pf-group">—</div></div></li>
+        </ol>
+        <div class="pf-foot">Real party → group links (2024–2029 term). Person and seat are invented.</div>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 4 — Country or ideology? ============ -->
+    <section class="scene" id="scene4" data-steps="4" aria-label="Scene 4: Country or political ideology?">
+      <div class="copy top">
+        <div class="kicker"><span>04</span>The political dilemma</div>
+        <h1 class="title">Country or<br><em>political ideology?</em></h1>
+      </div>
+      <div class="tag fiction-tag">Fictional scenario</div>
+
+      <!-- step 0 : the dilemma -->
+      <div class="part p-dilemma">
+        <svg viewBox="0 0 1600 900" class="dilemma">
+          <g class="proposal" transform="translate(560 330)">
+            <rect x="-210" y="-44" width="420" height="88" rx="14"/>
+            <text y="-8" text-anchor="middle" class="pr-k">HYPOTHETICAL PROPOSAL</text>
+            <text y="24" text-anchor="middle" class="pr-t">A new EU migration rule</text>
+          </g>
+          <line class="pull pull-country" x1="485" y1="555" x2="330" y2="498"/>
+          <line class="pull pull-party" x1="560" y1="715" x2="560" y2="752"/>
+          <line class="pull pull-group" x1="635" y1="555" x2="800" y2="498"/>
+          <line class="pull-prop" x1="560" y1="374" x2="560" y2="500"/>
+          <g class="infl infl-country" transform="translate(250 470)">
+            <g class="mini" id="mini-country"></g>
+            <text y="62" text-anchor="middle" class="in-k">Her country's delegation</text>
+            <text y="92" text-anchor="middle" class="in-v for">Mostly FOR</text>
+          </g>
+          <g class="infl infl-party" transform="translate(560 800)">
+            <text y="-18" text-anchor="middle" class="in-k" dx="0">Her national party</text>
+            <text y="12" text-anchor="middle" class="in-v">Divided</text>
+          </g>
+          <g class="infl infl-group" transform="translate(880 470)">
+            <g class="mini" id="mini-group"></g>
+            <text y="62" text-anchor="middle" class="in-k">Her European group</text>
+            <text y="92" text-anchor="middle" class="in-v against">Mostly AGAINST</text>
+          </g>
+          <g class="hero" id="hero" transform="translate(560 580)">
+            <circle r="76" class="hero-ring" id="hero-ring"/>
+            <circle r="60" fill="url(#flag-FR)" stroke="#d7d2c4" stroke-width="2"/>
+            <text y="122" text-anchor="middle" class="hero-name">A French MEP</text>
+          </g>
+        </svg>
+        <div class="vote-panel">
+          <div class="vp-q">How should she vote?</div>
+          <div class="vp-btns">
+            <button class="vbtn for" data-vote="for">FOR</button>
+            <button class="vbtn against" data-vote="against">AGAINST</button>
+            <button class="vbtn abstain" data-vote="abstain">ABSTAIN</button>
+          </div>
+          <div class="vp-result" id="vp-result">Click an option</div>
+          <div class="vp-note">MEPs vote individually. They are <b>not legally bound</b> to follow their group or their country.</div>
+        </div>
+      </div>
+
+      <!-- steps 1–2 : patterns and crisis -->
+      <svg viewBox="0 0 1600 900" class="patterns" id="patterns">
+        <g class="pat-frame">
+          <line x1="800" y1="300" x2="800" y2="760" class="divider"/>
+          <text x="420" y="300" text-anchor="middle" class="pat-h">Pattern A · <tspan class="pat-em">ideology wins</tspan></text>
+          <text x="420" y="334" text-anchor="middle" class="pat-s">Different countries vote together, by group</text>
+          <text x="1180" y="300" text-anchor="middle" class="pat-h">Pattern B · <tspan class="pat-em">nationality wins</tspan></text>
+          <text x="1180" y="334" text-anchor="middle" class="pat-s">Same country votes together, across groups</text>
+          <text x="270" y="760" text-anchor="middle" class="col-l for">FOR</text>
+          <text x="570" y="760" text-anchor="middle" class="col-l against">AGAINST</text>
+          <text x="1030" y="760" text-anchor="middle" class="col-l for">FOR</text>
+          <text x="1330" y="760" text-anchor="middle" class="col-l against">AGAINST</text>
+        </g>
+        <g class="crisis-frame">
+          <text x="800" y="300" text-anchor="middle" class="pat-h">What happens when a crisis <tspan class="pat-em">affects countries differently?</tspan></text>
+          <g class="pulse" transform="translate(320 560)">
+            <circle r="40" class="pr r1"/><circle r="40" class="pr r2"/><circle r="40" class="pr r3"/>
+            <circle r="16" class="pc"/>
+            <text y="80" text-anchor="middle" class="pulse-l">Hypothetical crisis</text>
+            <text y="106" text-anchor="middle" class="pulse-l2">hits France harder</text>
+          </g>
+          <text x="620" y="760" text-anchor="middle" class="col-l for">FOR</text>
+          <text x="1120" y="760" text-anchor="middle" class="col-l against">AGAINST</text>
+        </g>
+        <g id="pat-links"></g>
+        <g id="pat-meps"></g>
+      </svg>
+      <div class="legend" id="legend4">
+        <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" class="lg-shape"/></svg>Group A</span>
+        <span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" class="lg-shape"/></svg>Group B</span>
+        <span class="sep"></span>
+        <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="url(#flag-FR)" stroke="#ccc"/></svg>France</span>
+        <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="url(#flag-DE)"/></svg>Germany</span>
+        <span class="sep"></span>
+        <span><i class="sw for"></i>For</span><span><i class="sw against"></i>Against</span><span><i class="sw abstain"></i>Abstain</span>
+      </div>
+      <div class="tag hypo-tag">Illustrative hypothesis, not a confirmed finding</div>
+
+      <!-- step 3 : the question -->
+      <div class="big-q">
+        <div class="bq-k">Our question</div>
+        <div class="bq-t">Does political ideology remain stronger than national alignment <em>when a crisis occurs?</em></div>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 5 — From dilemma to data science ============ -->
+    <section class="scene" id="scene5" data-steps="3" aria-label="Scene 5: Can data reveal what drives European voting?">
+      <div class="copy top">
+        <div class="kicker"><span>05</span>From political dilemma to data science</div>
+        <h1 class="title">Can data reveal what drives<br><em>European voting?</em></h1>
+      </div>
+
+      <div class="part p-data">
+        <div class="stats">
+          <div class="stat"><div class="num" data-count="25962">25,962</div><div class="lab">roll-call votes</div></div>
+          <div class="stat"><div class="num">≈<span data-count="18.4" data-dec="1">18.4</span> million</div><div class="lab">individual voting records</div></div>
+          <div class="stat row"><div><div class="num sm">Jul 2019 → Nov 2026</div><div class="lab">two parliamentary terms</div></div></div>
+          <div class="src">Source: <b>HowTheyVote.eu</b> · original dataset, <b>before migration filtering</b></div>
+        </div>
+        <div class="matrix-wrap">
+          <canvas id="matrix" width="760" height="460"></canvas>
+          <div class="mx-y">MEPs ↓</div>
+          <div class="mx-x">Roll-call votes →</div>
+          <div class="mx-legend"><span><i class="sw for"></i>For</span><span><i class="sw against"></i>Against</span><span><i class="sw abstain"></i>Abstain</span><span class="mx-ill">Each cell = one MEP's vote · pattern illustrative</span></div>
+        </div>
+      </div>
+
+      <div class="part p-qs">
+        <svg class="q-rail" viewBox="0 0 1600 120"><path d="M200 60 H1400" class="rail"/><g id="rail-nodes"></g></svg>
+        <div class="qs">
+          <div class="q" style="--i:0"><div class="q-k">Q1 · Loyalty</div><div class="q-t">Who do politicians align with?</div><div class="q-s">Political groups, countries or national parties?</div><svg class="q-vis" id="qv1" viewBox="0 0 280 170"></svg></div>
+          <div class="q" style="--i:1"><div class="q-k">Q2 · Alliances</div><div class="q-t">Who naturally votes together?</div><div class="q-s">Political or geographical blocs, via PCA &amp; clustering</div><svg class="q-vis" id="qv2" viewBox="0 0 280 170"></svg></div>
+          <div class="q" style="--i:2"><div class="q-k">Q3 · Change</div><div class="q-t">What happens when the world changes?</div><div class="q-s">Do crises coincide with shifts in cohesion?</div><svg class="q-vis" id="qv3" viewBox="0 0 280 170"></svg></div>
+          <div class="q" style="--i:3"><div class="q-k">Q4 · Prediction</div><div class="q-t">Can the past predict future votes?</div><div class="q-s">From historical patterns to a forecast</div><svg class="q-vis" id="qv4" viewBox="0 0 280 170"></svg></div>
+        </div>
+        <div class="tag qs-tag">Illustrative visuals · no results shown yet</div>
+      </div>
+
+      <div class="finale">
+        <svg class="stars-ring" viewBox="-100 -100 200 200" id="stars-ring"></svg>
+        <div class="fin-t">United by ideology<br>or divided by borders?</div>
+        <div class="fin-s">Understanding European Parliament migration voting through data science.</div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ============ Presenter chrome (outside the story) ============ -->
+<div id="chrome">
+  <div class="progress" id="progress" aria-label="Progress"></div>
+  <div class="controls">
+    <button id="btn-prev" title="Previous (←)" aria-label="Previous">‹</button>
+    <span class="counter" id="counter">1 / 5</span>
+    <button id="btn-next" title="Next (→ or Space)" aria-label="Next">›</button>
+    <span class="gap"></span>
+    <button id="btn-restart" title="Restart (R)" aria-label="Restart">↺</button>
+    <button id="btn-auto" title="Automatic 120-second mode (A)" aria-label="Automatic mode">▶ <span id="auto-label">Auto 2:00</span></button>
+    <button id="btn-fs" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
+    <button id="btn-src" title="Sources (S)" aria-label="Sources">Sources</button>
+  </div>
+</div>
+
+<div id="sources" class="sources" role="dialog" aria-modal="true" aria-label="Sources" hidden>
+  <div class="src-box">
+    <button class="src-close" id="src-close" aria-label="Close">×</button>
+    <h2>Sources &amp; notes</h2>
+    <h3>Institutions</h3>
+    <ul>
+      <li>Council of the EU — <a href="https://www.consilium.europa.eu/en/council-eu/decision-making/ordinary-legislative-procedure/">The ordinary legislative procedure</a></li>
+      <li>European Parliament — <a href="https://www.europarl.europa.eu/about-parliament/en/powers-and-procedures/legislative-powers">Legislative powers</a></li>
+      <li>European Parliament — <a href="https://www.europarl.europa.eu/about-parliament/en/organisation-and-rules/organisation/members">The Members of the European Parliament</a> (720 MEPs, proportional representation)</li>
+      <li>European Parliament — <a href="https://www.europarl.europa.eu/news/en/faq/16/what-is-the-european-parliament">FAQ: political groups</a> (groups bring together MEPs from different Member States; eight groups)</li>
+      <li>European Parliament — <a href="https://www.europarl.europa.eu/about-parliament/en/organisation-and-rules/organisation/political-groups">Political groups</a></li>
+      <li>EPRS — <a href="https://eprs.europarl.europa.eu/contents/publications/EPRS/2024/06/EPRS_BRI(2024)762337.html">Rules on political groups in the European Parliament</a> (organised by political affiliation, not nationality)</li>
+      <li>European Union — <a href="https://european-union.europa.eu/principles-countries-history/eu-countries_en">EU countries</a> (27 member states)</li>
+      <li>Eurostat glossary — <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php/Glossary:European_Council">European Council</a> vs. <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php/Glossary:Council_of_the_European_Union">Council of the European Union</a></li>
+    </ul>
+    <h3>Data</h3>
+    <ul>
+      <li><a href="https://howtheyvote.eu/">HowTheyVote.eu</a> — roll-call votes of the European Parliament, open data (<a href="https://github.com/HowTheyVote/data">data export</a>). Dataset figures on screen are supplied by the project team (original dataset, before migration filtering).</li>
+      <li>Map: Natural Earth 1:50m (public domain) via world-atlas; Lambert azimuthal equal-area projection.</li>
+    </ul>
+    <h3>Notes</h3>
+    <ul>
+      <li>All MEPs, seat counts, votes and voting patterns shown are <b>fictional and illustrative</b>. The party → group links in scene 3 reflect the 2024–2029 term.</li>
+      <li>Event markers in Q3 are real events shown for context only; no effect on voting is implied.</li>
+      <li>Fonts: Fraunces and Inter (SIL Open Font License), bundled for offline use.</li>
+    </ul>
+  </div>
+</div>
+
+<script src="assets/map-data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
