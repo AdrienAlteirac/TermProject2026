@@ -4,7 +4,7 @@
 
 PYTHON ?= python
 
-.PHONY: data analysis app clean
+.PHONY: data analysis poster app clean
 
 # Download the release and build every shared table in data/processed/
 data:
@@ -16,6 +16,10 @@ data:
 # Run every notebook in order; figures land in docs/poster/
 analysis:
 	$(PYTHON) -m jupyter nbconvert --to notebook --execute --inplace notebooks/[0-9]*.ipynb
+
+# The 8 poster charts at A0 print size (after make analysis)
+poster:
+	$(PYTHON) -m src.poster_figures
 
 # Start the dashboard on http://localhost:8501
 app:

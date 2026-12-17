@@ -122,6 +122,7 @@ not find pandas/pyarrow.
 | `src/scope.py` | `data/raw/`, `data/manual/scope_exclusions.csv` | `mig_votes.parquet`, `mig_member_votes.parquet` |
 | `src/positions.py` | `mig_member_votes.parquet`, `national_parties` | `group_positions`, `country_positions`, `party_positions`, `defections` (.parquet) |
 | `src/amendments.py` | `votes`, `amendment_authors_votes`, `member_votes` | `amendments`, `amendment_group_support` (.parquet) |
+| `src/poster_figures.py` (`make poster`) | the tables above | the 8 A0 poster charts, `docs/poster/a0/*.png` (300 dpi, 14.6 in wide, 22-30 pt text) |
 | `notebooks/20_group_vs_country.ipynb` | the tables above, country shapes | Q1 figures `docs/poster/q1_*.png` (incl. a map of Europe) |
 | `notebooks/30_blocs_pca.ipynb` | `mig_votes`, `mig_member_votes`, `members` | Q2 figures `docs/poster/q2_*.png`, `q2_matrix_t*`, `q2_map_t*` |
 
