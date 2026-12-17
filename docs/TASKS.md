@@ -70,7 +70,8 @@ of conclusion.
 - [x] Web app instead of Streamlit (GitHub Pages cannot run Python): `docs/index.html`, data from
   `src/export_site.py`. Tour of the Parliament, unity, coalitions map, Ukraine timeline + country
   picker, amendment predictor, all 490 votes
-- [ ] Repo owner switches on GitHub Pages (Settings → Pages → `main`, `/docs`)
+- [x] Repo owner switches on GitHub Pages: https://adrienalteirac.github.io/TermProject2026/
+- [x] Tour of the web app merged with Hanane's storytelling deck (kept as it is in `docs/story/`)
 
 ### Poster (A lead, everyone writes)
 

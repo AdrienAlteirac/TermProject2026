@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Group or country? How the European Parliament votes on migration</title>
 <meta name="description" content="A short tour of the European Parliament, then our data on how its members vote on migration: by political group or by country.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site/style.css">
 </head>
 <body>
@@ -15,64 +12,162 @@
 <header class="topbar">
   <a class="brand" href="#top">Group or country?</a>
   <nav aria-label="Sections">
-    <a href="#tour">How Parliament works</a>
+    <a href="#tour">How Europe decides</a>
     <a href="#unity">Groups and countries</a>
     <a href="#coalitions">Coalitions</a>
     <a href="#ukraine">After Ukraine</a>
     <a href="#predict">Predict</a>
     <a href="#votes">Every vote</a>
+    <a href="story/">The 2-minute talk</a>
   </nav>
 </header>
 
 <main id="top">
 
 <!-- ===================================================================== -->
-<!-- 1. The tour: text steps on the left, the hemicycle stays on the right  -->
+<!-- 1. The tour: text steps on the left, the picture stays on the right.   -->
+<!--    Scenes after Hanane's storytelling deck (docs/story/), with our data -->
 <!-- ===================================================================== -->
 <section class="tour" id="tour">
   <div class="steps">
 
     <article class="step step-first" data-step="0">
-      <h1><span data-fill="seats-now"></span> people, <span data-fill="n-countries"></span> countries, one room.</h1>
-      <p class="lead">A short tour of the European Parliament. Then our data on how it votes on migration, for you to check.</p>
-      <p>Every dot is one Member of the European Parliament, an <abbr title="Member of the European Parliament">MEP</abbr>. EU citizens elect them every five years.</p>
-      <p>Bigger countries get more seats: <span class="swatch" style="--c: var(--sun)"></span><b data-fill="biggest"></b>, but <span class="swatch" style="--c: var(--rose)"></span><b data-fill="smallest"></b>.</p>
-      <p class="hint">Point at any seat to see who sits there.</p>
+      <h1>27 countries. Different interests. <em>One Union.</em></h1>
+      <p class="lead">A short tour of how Europe decides. Then our data on how its Parliament votes on migration, for you to check.</p>
+      <p>Each country has its own government and its own national parties. Together, they decide common EU policies.</p>
+      <p>Each country also elects Members of the European Parliament, <abbr title="Members of the European Parliament">MEPs</abbr>. The more people live there, the more MEPs: <b data-fill="biggest"></b>, but <b data-fill="smallest"></b>.</p>
+      <p class="hint">Point at a country to see how many MEPs it elects.</p>
     </article>
 
     <article class="step" data-step="1">
-      <h2>They sit by political family, not by flag</h2>
-      <p>MEPs do not sit with their country. They join a <b>political group</b> with MEPs from other countries who think alike, from the left of the room to the right.</p>
-      <p>The ringed seats are the <span data-fill="biggest-n"></span> MEPs of <span data-fill="biggest-name"></span>: they are spread over almost every group.</p>
-      <div class="legend" id="legend-groups"></div>
+      <h2>Who makes European laws?</h2>
+      <p>Usually, the <b>European Commission</b> proposes a law.</p>
+      <p>Then two bodies negotiate, amend and adopt it together: the <b>European Parliament</b>, which represents citizens, and the <b>Council of the EU</b>, where national ministers represent their governments.</p>
+      <p class="note">This is the ordinary legislative procedure, the most common one. The Council of the EU is not the European Council (the heads of state or government), which does not adopt laws.</p>
+      <p>Let's step inside the Parliament.</p>
     </article>
 
     <article class="step" data-step="2">
-      <h2>To decide, they vote</h2>
-      <p>Before a law passes, MEPs first vote on <b>amendments</b> (changes to the text), then on the final text. Each MEP chooses <b>for</b>, <b>against</b> or <b>abstain</b>.</p>
-      <p>This is a real vote, on <span data-fill="pact-date"></span>: the law on <i data-fill="pact-title"></i>, one of the texts of the EU's Asylum Pact.</p>
-      <div class="legend" id="legend-vote"></div>
-      <p class="note">Absent is not abstaining. An MEP who was not there never counts as a choice in our numbers.</p>
+      <h2><span data-fill="seats-now"></span> people, <span data-fill="n-countries"></span> countries, one room</h2>
+      <p>Every dot is one MEP. EU citizens elect them in their own country, every five years.</p>
+      <p>The gold seats are the <span data-fill="biggest-n"></span> MEPs of <span data-fill="biggest-name"></span>. The blue ones belong to the smallest countries.</p>
+      <p class="hint">Point at any seat to see who sits there.</p>
     </article>
 
     <article class="step" data-step="3">
-      <h2>Most MEPs follow their group</h2>
-      <p>A group's position is what most of its MEPs chose. On this vote, <b data-fill="pact-breaks"></b> voted differently from their group. Those are the bright seats.</p>
-      <p>That is the question of our project. When MEPs break away, whom do they follow: their national party, their country, or nobody?</p>
+      <h2>They sit by political family, not by flag</h2>
+      <p>In the room, MEPs do not sit with their country. They join a <b>political group</b> with MEPs from other countries who think alike, from the left of the room to the right.</p>
+      <p>The ringed seats are still the MEPs of <span data-fill="biggest-name"></span>: they are spread over almost every group.</p>
+      <div class="legend" id="legend-groups"></div>
     </article>
 
     <article class="step" data-step="4">
-      <h2>Sometimes the flag wins</h2>
+      <h2>Every MEP has three identities</h2>
+      <p>A country, a national party at home, and a European political group. Most days the three agree. Our project is about the days they don't.</p>
+      <div class="id-card" aria-live="polite">
+        <p class="id-name" id="id-name"></p>
+        <ol>
+          <li><span>Country</span><b id="id-country"></b></li>
+          <li><span>National party</span><b id="id-party"></b></li>
+          <li><span>European political group</span><b id="id-group"></b></li>
+        </ol>
+        <button type="button" class="button quiet" id="id-random">Meet another MEP</button>
+      </div>
+      <p class="hint">Or click any seat. These are the real MEPs of <span data-fill="now-date"></span>.</p>
+    </article>
+
+    <article class="step" data-step="5">
+      <h2>Now you vote</h2>
+      <p>It is <span data-fill="pact-date"></span>. On the table: the law on <i data-fill="pact-title"></i>, one text of the EU's Asylum Pact. It says which country must handle an asylum request, and how the other countries must help.</p>
+      <p>Each MEP chooses. What would you do?</p>
+      <div class="ballot" id="ballot" role="group" aria-label="Your vote">
+        <button type="button" data-vote="F">For</button>
+        <button type="button" data-vote="A">Against</button>
+        <button type="button" data-vote="0">Abstain</button>
+      </div>
+      <p><button type="button" class="link" id="ballot-skip">Just show me the result</button></p>
+      <p class="result" id="ballot-result" aria-live="polite"></p>
+      <div class="legend" id="legend-vote" hidden></div>
+      <p class="note" id="ballot-note" hidden>Absent is not abstaining. An MEP who was not there never counts as a choice in our numbers.</p>
+    </article>
+
+    <article class="step" data-step="6">
+      <h2>Country or <em>political family?</em></h2>
+      <p>MEPs vote one by one. Nothing forces them to follow their group or their country.</p>
+      <p>If the political family matters most, MEPs from different countries vote together, group by group: <b>pattern A</b>.</p>
+      <p>If the country matters most, MEPs of one country vote together, whatever their group: <b>pattern B</b>.</p>
+      <p>Which one is the real Parliament?</p>
+    </article>
+
+    <article class="step" data-step="7">
+      <h2>Mostly pattern A: they follow their group</h2>
+      <p>Back to the real vote. A group's position is what most of its MEPs chose. Only <b data-fill="pact-breaks"></b> voted differently from their group: the bright seats.</p>
+      <p>When MEPs do break away, whom do they follow: their national party, their country, or nobody?</p>
+    </article>
+
+    <article class="step" data-step="8">
+      <h2>Sometimes pattern B: the flag wins</h2>
       <p>The bright seats are now Poland's MEPs. In the EPP, the largest group, <b data-fill="epp-for"></b> voted for this law. Among its Polish MEPs, <b data-fill="pl-epp-against"></b> voted against.</p>
-      <p>In 2022, most people fleeing the war in Ukraine arrived first in Poland. Two years later, on this law about how EU countries share responsibility for asylum seekers, country beat group.</p>
-      <p><a class="button" href="#unity">See whether that is the rule or the exception</a></p>
+      <p>In 2022, most people fleeing the war in Ukraine arrived first in Poland. Two years later, on this law about sharing responsibility for asylum seekers, country beat group.</p>
+      <p><a class="button" href="#roadmap">Is that the rule or the exception?</a></p>
     </article>
 
   </div>
 
-  <div class="stage" aria-live="polite">
-    <svg id="hemicycle" viewBox="0 0 720 400" role="img" aria-label="The seats of the European Parliament, one dot per MEP"></svg>
+  <div class="stage">
+    <svg id="view-map" class="view" role="img" aria-label="Map of the 27 countries of the European Union, shaded by their number of MEPs"></svg>
+    <svg id="view-law" class="view" viewBox="0 0 720 400" role="img" aria-label="The Commission proposes a law; the Parliament and the Council negotiate, amend and adopt it together">
+      <defs>
+        <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6d86c7"/></marker>
+        <marker id="arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c9a227"/></marker>
+      </defs>
+      <path class="flow" d="M170 190 C 230 190, 262 112, 322 106" marker-end="url(#arrow-blue)"/>
+      <path class="flow" d="M170 232 C 230 232, 262 298, 322 304" marker-end="url(#arrow-blue)"/>
+      <path class="gold-arrow" d="M366 170 C 350 190, 350 220, 366 240" marker-end="url(#arrow-gold)"/>
+      <path class="gold-arrow" d="M414 240 C 430 220, 430 190, 414 170" marker-end="url(#arrow-gold)"/>
+      <path class="gold-arrow" d="M454 110 C 520 116, 560 140, 584 166" marker-end="url(#arrow-gold)"/>
+      <path class="gold-arrow" d="M454 300 C 520 294, 560 270, 584 244" marker-end="url(#arrow-gold)"/>
+      <g transform="translate(105 211)">
+        <circle r="64" class="disc"/>
+        <path class="icon" transform="translate(-26 -46) scale(0.54)" d="M0 76h96M8 70V34M24 70V34M40 70V34M56 70V34M72 70V34M88 70V34M0 30L48 4l48 26z"/>
+        <text y="18" class="iname">European</text><text y="36" class="iname">Commission</text>
+        <text y="88" class="irole">proposes a law</text>
+      </g>
+      <g transform="translate(390 105)">
+        <circle r="64" class="disc gold"/>
+        <g class="icon" transform="translate(0 -12) scale(0.6)"><path d="M-56 0 A56 56 0 0 1 56 0"/><path d="M-40 0 A40 40 0 0 1 40 0"/><path d="M-24 0 A24 24 0 0 1 24 0"/><path d="M-66 0h132"/></g>
+        <text y="16" class="iname">European</text><text y="34" class="iname">Parliament</text>
+        <text y="-76" class="irole">represents EU citizens</text>
+      </g>
+      <g transform="translate(390 305)">
+        <circle r="64" class="disc"/>
+        <ellipse class="icon" cy="-28" rx="26" ry="11"/>
+        <text y="8" class="iname">Council of the</text><text y="26" class="iname">European Union</text>
+        <text y="86" class="irole">ministers of the 27 governments</text>
+      </g>
+      <text x="390" y="202" class="nego">negotiate</text><text x="390" y="218" class="nego">and amend</text>
+      <g transform="translate(634 205)">
+        <circle r="50" class="seal"/>
+        <text y="-2" class="seal-t">EU law</text><text y="16" class="seal-s">adopted together</text>
+      </g>
+    </svg>
+    <svg id="hemicycle" class="view" viewBox="0 0 720 400" role="img" aria-label="The seats of the European Parliament, one dot per MEP"></svg>
+    <svg id="view-patterns" class="view" viewBox="0 0 720 400" role="img" aria-label="Two invented examples: MEPs voting by group, and MEPs voting by country"></svg>
     <p class="stage-caption" id="stage-caption"></p>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- The four questions: from the dilemma to the data                       -->
+<!-- ===================================================================== -->
+<section class="roadmap" id="roadmap">
+  <h2>From a dilemma to data</h2>
+  <p class="lead">To find out, we use HowTheyVote.eu: <b data-fill="all-votes"></b> recorded votes and <b data-fill="all-mep-votes"></b> individual votes since 2019. <b data-fill="n-votes"></b> of those votes are about migration. We asked four questions.</p>
+  <div class="roadmap-cards">
+    <a href="#unity"><span>Loyalty</span><b>Whom do MEPs follow?</b><i data-fill="answer-1"></i></a>
+    <a href="#coalitions"><span>Alliances</span><b>Who votes together?</b><i data-fill="answer-2"></i></a>
+    <a href="#ukraine"><span>Change</span><b>Did the invasion of Ukraine change it?</b><i data-fill="answer-3"></i></a>
+    <a href="#predict"><span>Prediction</span><b>Can the past predict a vote?</b><i data-fill="answer-4"></i></a>
   </div>
 </section>
 
@@ -164,6 +259,20 @@
 </main>
 
 <footer class="footer">
+  <details>
+    <summary>Sources for the tour</summary>
+    <ul>
+      <li>Council of the EU: <a href="https://www.consilium.europa.eu/en/council-eu/decision-making/ordinary-legislative-procedure/">The ordinary legislative procedure</a></li>
+      <li>European Parliament: <a href="https://www.europarl.europa.eu/about-parliament/en/powers-and-procedures/legislative-powers">Legislative powers</a></li>
+      <li>European Parliament: <a href="https://www.europarl.europa.eu/about-parliament/en/organisation-and-rules/organisation/members">The Members of the European Parliament</a></li>
+      <li>European Parliament: <a href="https://www.europarl.europa.eu/about-parliament/en/organisation-and-rules/organisation/political-groups">Political groups</a></li>
+      <li>EPRS: <a href="https://eprs.europarl.europa.eu/contents/publications/EPRS/2024/06/EPRS_BRI(2024)762337.html">Rules on political groups in the European Parliament</a></li>
+      <li>European Union: <a href="https://european-union.europa.eu/principles-countries-history/eu-countries_en">EU countries</a></li>
+      <li>Eurostat glossary: <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php/Glossary:European_Council">European Council</a> and <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php/Glossary:Council_of_the_European_Union">Council of the European Union</a></li>
+      <li>Map: Natural Earth 1:50m (public domain). Fonts: Fraunces and Inter (SIL Open Font License).</li>
+    </ul>
+    <p>The tour follows the storytelling presentation made by Hanane Elouchefoune: <a href="story/">open the 2-minute talk</a>. Here every seat, vote and number is real, except the two patterns, which are an illustration.</p>
+  </details>
   <p><b>Data.</b> <a href="https://howtheyvote.eu">HowTheyVote.eu</a>, release of <span data-fill="release"></span>: one row per MEP per roll-call vote. A vote counts as a migration vote when it has an official migration subject, or a migration keyword together with a migration word in its title.</p>
   <p><b>Limits.</b> Only recorded (roll-call) votes exist in the data. Since 2024 there are few migration votes, and most come from a handful of texts. Amendment authors are known only since January 2024.</p>
   <p>Adrien Alteirac, Hanane Elouchefoune and Ali Reza Khorami. M1 MIAGE 2IS, data science term project, December 2026.</p>
@@ -171,6 +280,7 @@
 
 <div class="tooltip" id="tooltip" role="status"></div>
 
+<script src="site/map-data.js"></script>
 <script src="site/data.js"></script>
 <script src="site/app.js"></script>
 </body>

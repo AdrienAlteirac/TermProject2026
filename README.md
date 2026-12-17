@@ -208,14 +208,20 @@ else is rejected.
 `docs/index.html` is a static page, made to be served by GitHub Pages. It replaces the Streamlit
 dashboard of the first plan, because GitHub Pages cannot run Python.
 
-- **What it shows:** a scroll-through tour of the Parliament (a hemicycle of real seats and one real
-  vote), then five things to explore: unity of groups and countries, the map of coalitions, the
-  timeline around the invasion of Ukraine with a country picker, who backs whose amendments, and
-  all 490 migration votes with how each group and country voted.
+- **What it shows:** a scroll-through tour that follows Hanane's storytelling deck, with real data:
+  the map of the 27 countries, who makes EU laws, the hemicycle of real seats, each MEP's three
+  identities (country, national party, group), a "now you vote" moment on the real Asylum Pact vote,
+  the two patterns (group or country), then Poland. After it, four question cards lead to five things
+  to explore: unity of groups and countries, the map of coalitions, the timeline around the invasion
+  of Ukraine with a country picker, who backs whose amendments, and all 490 migration votes.
+- **The 2-minute talk:** Hanane's presentation is kept as it is in `docs/story/` (clicker, auto mode,
+  speaker notes), linked from the menu. Its MEPs and votes are illustrative; the app's are real.
+- **One look:** same colours and fonts as the deck. Fonts and the map are bundled in `docs/site/`,
+  so the page works without internet.
 - **Where its numbers come from:** `python -m src.export_site` writes `docs/site/data.js` from the
   same tables as the notebooks (run `make data` and `make analysis` first). The page only draws them.
 - **Code:** `docs/site/app.js` (plain JavaScript and SVG, no library) and `docs/site/style.css`.
-- **Open it:** `make app`, or double-click `docs/index.html` (fonts need internet).
+- **Open it:** `make app`, or double-click `docs/index.html`.
 - **Publish it (repo owner):** Settings → Pages → Deploy from a branch → `main`, folder `/docs`.
   The repo is private: Pages on a private repo needs a paid GitHub plan, otherwise the repo must be
   public. The published page is public in both cases.

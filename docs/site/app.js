@@ -4,7 +4,7 @@
    src/export_site.py). This file only draws them: plain JavaScript and SVG,
    no library, so every line can be read and explained.
 
-   Parts:  0. helpers   1. the tour (hemicycle)   2. groups and countries
+   Parts:  0. helpers   1. the tour (map, hemicycle...)   2. groups and countries
            3. coalitions map   4. after Ukraine   5. predict   6. every vote  */
 
 const D = window.DATA;
@@ -81,11 +81,12 @@ const groupName = (code) => (code === "NI" ? "No group" : D.groups[code] || code
 const countryName = (code) => D.countries[code] || code;
 
 const CHOICE = {   // how one MEP voted (short codes of data.js)
-  F: { label: "for", colour: "#0e9f8e" }, A: { label: "against", colour: "#e4572e" },
-  0: { label: "abstain", colour: "#f2b705" }, "-": { label: "absent", colour: "#d3d2e2" },
+  F: { label: "for", colour: "#138a72" }, A: { label: "against", colour: "#d2552d" },
+  0: { label: "abstain", colour: "#8d8d8d" }, "-": { label: "absent", colour: "#e3dccb" },
 };
 const TERM_NAME = { 9: "2019–2024", 10: "2024–now" };
-const INK = "#22204f", SOFT = "#5b5986", LINE = "#dddbee", BLUE = "#257de0", ORANGE = "#f47230";
+const INK = "#18213d", SOFT = "#5d6479", LINE = "#ddd5c3", BLUE = "#257de0", ORANGE = "#f47230";
+const NAVY = "#0b1f4f", GOLD = "#c9a227";       // the colours of the EU flag, as in the storytelling deck
 
 function swatch(colour) {
   const dot = html("i", "", { class: "swatch" });
@@ -99,24 +100,9 @@ function legendItem(colour, text) {
 }
 
 /* ------------------------------------------------------------------------ */
-/* 1. The tour: a hemicycle that changes while the reader scrolls            */
+/* 1. The tour: the picture on the right changes while the reader scrolls.   */
+/*    Scenes after Hanane's storytelling deck (docs/story/), with real data. */
 /* ------------------------------------------------------------------------ */
-
-/** Positions of n seats in a half circle, sorted from the left of the room to the right. */
-function seatPositions(n) {
-  const rows = 14, inner = 130, outer = 340, centreX = 360, centreY = 380;
-  const radii = Array.from({ length: rows }, (_, i) => inner + ((outer - inner) * i) / (rows - 1));
-  const perRow = radii.map((r) => Math.round((n * r) / sum(radii)));   // longer rows hold more seats
-  perRow[rows - 1] += n - sum(perRow);                                 // rounding: fix on the last row
-  const spots = [];
-  radii.forEach((r, row) => {
-    for (let j = 0; j < perRow[row]; j++) {
-      const angle = Math.PI * (1 - (j + 0.5) / perRow[row]);          // pi = far left, 0 = far right
-      spots.push({ x: centreX + r * Math.cos(angle), y: centreY - r * Math.sin(angle), angle, r });
-    }
-  });
-  return spots.sort((a, b) => b.angle - a.angle || a.r - b.r);
-}
 
 const count = (list, test) => list.filter(test).length;
 const now = D.hemicycle.now, pact = D.hemicycle.pact;
@@ -134,10 +120,13 @@ const voted = (s) => s.p !== "-";
 const eppVoted = pact.seats.filter((s) => s.g === "EPP" && voted(s));
 const polishEpp = eppVoted.filter((s) => s.c === "POL");
 const pactBreaks = count(pact.seats, (s) => s.b);
+const pactPassed = D.votes.find((v) => v.id === pact.vote.id).result === "ADOPTED";
+const bestScore = D.amendments.scores.find((s) => s.target.startsWith("(b)") && s.subset === "all amendments" && s.model === "logistic regression");
 
 fill("seats-now", now.seats.length);
 fill("n-countries", bySize.length);
-fill("biggest", `${countryName(biggest)} has ${bySize[0][1]} seats`);
+fill("now-date", niceDate(now.vote.date));
+fill("biggest", `${countryName(biggest)} has ${bySize[0][1]}`);
 fill("biggest-n", bySize[0][1]);
 fill("biggest-name", countryName(biggest));
 fill("smallest", `${smallest.map(countryName).sort().join(", ").replace(/, ([^,]*)$/, " and $1")} have ${fewest} each`);
@@ -149,32 +138,92 @@ fill("pl-epp-against", `${count(polishEpp, (s) => s.p === "A")} of the ${polishE
 fill("n-votes", D.counts.votes);
 fill("n-amendments", D.amendments.total.toLocaleString("en-GB"));
 fill("release", niceDate(D.release));
+fill("all-votes", D.totals.votes.toLocaleString("en-GB"));
+fill("all-mep-votes", (D.totals.mep_votes / 1e6).toFixed(1) + " million");
+// The short answers on the four cards under the tour
+fill("answer-1", `Their group. Since 2024, groups score ${D.unity.mean[10].groups.toFixed(2)} for unity, countries ${D.unity.mean[10].countries.toFixed(2)}.`);
+fill("answer-2", `${D.coalitions[10].length} coalitions since 2024, drawn along group lines, not borders.`);
+fill("answer-3", "Countries pulled together for about a year, then drifted apart again. Groups never moved.");
+fill("answer-4", `Often. Knowing who wrote an amendment, we call which groups back it: score ${bestScore.macro_f1.toFixed(2)} out of 1.`);
 
-/* What each step of the tour shows: which seating, how to paint one seat,
-   the big number in the middle and the caption under the room. */
-const NEUTRAL = "#b9b7d6";
-const STEPS = [
-  { seating: now, number: now.seats.length, label: "MEPs",
-    caption: `Seats as on ${niceDate(now.vote.date)}, the newest vote in our data.`,
-    paint: (s) => ({ fill: s.c === biggest ? "#ffcb45" : smallest.includes(s.c) ? "#ff8fa3" : NEUTRAL }) },
-  { seating: now, number: realGroups.size, label: "political groups",
-    caption: `From left to right: ${[...GROUP_ORDER].filter((g) => realGroups.has(g)).map(groupName).join(", ")}. ${count(now.seats, (s) => s.g === "NI")} MEPs sit in no group.`,
-    paint: (s) => ({ fill: GROUP_COLOUR[s.g], ring: s.c === biggest }) },
-  { seating: pact, number: `${pact.vote.for} to ${pact.vote.against}`, label: "for to against: adopted",
-    caption: `The Parliament of ${niceDate(pact.vote.date)}: ${pact.seats.length} MEPs, before the 2024 election.`,
-    paint: (s) => ({ fill: CHOICE[s.p].colour }) },
-  { seating: pact, number: pactBreaks, label: "MEPs broke from their group",
-    caption: "Bright seats: MEPs who did not vote like most of their group. Faded seats: everyone else.",
-    paint: (s) => ({ fill: CHOICE[s.p].colour, opacity: s.b ? 1 : 0.2, ring: s.b }) },
-  { seating: pact, number: `${count(polishEpp, (s) => s.p === "A")} of ${polishEpp.length}`, label: "Polish EPP MEPs voted against",
-    caption: `Bright seats: the ${count(pact.seats, (s) => s.c === "POL")} MEPs of Poland, coloured by how they voted.`,
-    paint: (s) => ({ fill: CHOICE[s.p].colour, opacity: s.c === "POL" ? 1 : 0.16, ring: s.c === "POL" }) },
-];
+/* ---- 1a. The map of the 27 countries, shaded by their number of MEPs ------ */
+function drawEurope() {
+  const map = window.EU_MAP, view = $("view-map");
+  view.setAttribute("viewBox", `0 0 ${map.w} ${map.h}`);
+  const most = bySize[0][1];
+  // From a very light blue (few MEPs) to the blue of the EU flag (the most MEPs)
+  const shade = (share) => "rgb(" + [222, 229, 245].map((c, i) => Math.round(c + ([0, 51, 153][i] - c) * share)).join(",") + ")";
+  for (const outline of map.context) view.append(svg("path", { d: outline, class: "land" }));     // countries outside the EU
+  for (const country of map.eu) {
+    const seats = seatsPerCountry[D.iso2[country.iso]] || 0;
+    const shape = svg("path", { d: country.d, class: "member", fill: shade(seats / most) });
+    tip(shape, country.name, [`${seats} MEPs`]);
+    view.append(shape);
+  }
+  for (const country of map.eu) {            // write the number on the countries large enough to hold it
+    const seats = seatsPerCountry[D.iso2[country.iso]] || 0;
+    if (seats >= 15) view.append(svg("text", { x: country.cx, y: country.cy + 7, fill: seats / most > 0.4 ? "#fff" : NAVY }, seats));
+  }
+}
+drawEurope();
+
+/* ---- 1b. Two invented patterns: vote by group, or vote by country --------- */
+function drawPatterns() {
+  const view = $("view-patterns");
+  // One MEP = one token. Shape = political group (circle or square), colour = country (gold or navy).
+  const token = (x, y, group, country) => (group === "circle"
+    ? svg("circle", { cx: x, cy: y, r: 17, fill: country === 1 ? GOLD : NAVY })
+    : svg("rect", { x: x - 16, y: y - 16, width: 32, height: 32, rx: 5, fill: country === 1 ? GOLD : NAVY }));
+  const panels = [
+    { x: 180, title: "Pattern A", subtitle: "the political family wins",
+      sides: [[["circle", 1], ["circle", 2], ["circle", 1], ["circle", 2]], [["square", 1], ["square", 2], ["square", 1], ["square", 2]]] },
+    { x: 540, title: "Pattern B", subtitle: "the country wins",
+      sides: [[["circle", 1], ["square", 1], ["circle", 1], ["square", 1]], [["circle", 2], ["square", 2], ["circle", 2], ["square", 2]]] },
+  ];
+  for (const panel of panels) {
+    view.append(svg("text", { x: panel.x, y: 44, "text-anchor": "middle", "font-size": 22, "font-weight": 700, fill: NAVY }, panel.title),
+                svg("text", { x: panel.x, y: 70, "text-anchor": "middle", "font-size": 17, "font-style": "italic", fill: "#003399", style: "font-family: var(--display)" }, panel.subtitle));
+    panel.sides.forEach((tokens, side) => {
+      const centre = panel.x + (side === 0 ? -78 : 78), choice = side === 0 ? CHOICE.F : CHOICE.A;
+      view.append(svg("rect", { x: centre - 58, y: 112, width: 116, height: 116, rx: 18, fill: "none", stroke: choice.colour, "stroke-width": 3 }),
+                  svg("text", { x: centre, y: 254, "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: choice.colour }, "voted " + choice.label));
+      tokens.forEach(([group, country], i) => view.append(token(centre + (i % 2 ? 25 : -25), 170 + (i < 2 ? -25 : 25), group, country)));
+    });
+  }
+  view.append(svg("line", { x1: 360, x2: 360, y1: 30, y2: 270, stroke: LINE, "stroke-width": 2 }));
+  // Legend
+  view.append(svg("circle", { cx: 150, cy: 318, r: 9, fill: SOFT }), svg("rect", { x: 166, y: 309, width: 18, height: 18, rx: 3, fill: SOFT }),
+              svg("text", { x: 194, y: 323, "font-size": 14, fill: INK }, "shape = political group"),
+              svg("circle", { cx: 400, cy: 318, r: 9, fill: GOLD }), svg("circle", { cx: 424, cy: 318, r: 9, fill: NAVY }),
+              svg("text", { x: 442, y: 323, "font-size": 14, fill: INK }, "colour = country"));
+}
+drawPatterns();
+
+/* ---- 1c. The hemicycle ---------------------------------------------------- */
+
+/** Positions of n seats in a half circle, sorted from the left of the room to the right. */
+function seatPositions(n) {
+  const rows = 14, inner = 130, outer = 340, centreX = 360, centreY = 380;
+  const radii = Array.from({ length: rows }, (_, i) => inner + ((outer - inner) * i) / (rows - 1));
+  const perRow = radii.map((r) => Math.round((n * r) / sum(radii)));   // longer rows hold more seats
+  perRow[rows - 1] += n - sum(perRow);                                 // rounding: fix on the last row
+  const spots = [];
+  radii.forEach((r, row) => {
+    for (let j = 0; j < perRow[row]; j++) {
+      const angle = Math.PI * (1 - (j + 0.5) / perRow[row]);          // pi = far left, 0 = far right
+      spots.push({ x: centreX + r * Math.cos(angle), y: centreY - r * Math.sin(angle), angle, r });
+    }
+  });
+  return spots.sort((a, b) => b.angle - a.angle || a.r - b.r);
+}
 
 const room = $("hemicycle");
 let seating = null;        // the seating that is drawn now
 let circles = [];          // its <circle> elements, same order as `seated`
 let seated = [];
+let current = 0;           // the step on screen
+let chosenMep = now.seats.find((s) => s.c === biggest && s.g === "EPP") || now.seats[0];   // the MEP on the card
+let myVote = null;         // the visitor's vote on the Pact law: "F", "A", "0", "skip" or null
 
 /** Draw one circle per MEP. Seats are filled group by group, from the left to the right. */
 function drawSeats(which) {
@@ -186,7 +235,8 @@ function drawSeats(which) {
   circles = seated.map((seat, i) => {
     const circle = svg("circle", { cx: spots[i].x.toFixed(1), cy: spots[i].y.toFixed(1), r: 5.6 });
     tip(circle, seat.n, [`${groupName(seat.g)}, ${countryName(seat.c)}`,
-      which === pact ? `Voted: ${CHOICE[seat.p].label}` : ""].filter(Boolean));
+      which === pact && myVote ? `Voted: ${CHOICE[seat.p].label}` : ""].filter(Boolean));
+    circle.addEventListener("click", () => { if (which === now) showMep(seat); });
     room.append(circle);
     return circle;
   });
@@ -194,26 +244,91 @@ function drawSeats(which) {
               svg("text", { id: "big-label", class: "big-label", x: 360, y: 372, "text-anchor": "middle" }));
 }
 
+/* What each step of the tour shows. A step with `view` shows that picture.
+   The other steps show the hemicycle: which seating, how to paint one seat,
+   the big number in the middle and the caption under the room. */
+const NEUTRAL = "#cfc8b6";
+const STEPS = [
+  { view: "view-map", caption: `The number on a country is how many MEPs it elects (seats as on ${niceDate(now.vote.date)}). Overseas regions are not shown.` },
+  { view: "view-law", caption: "A simplified view of how most EU laws are made." },
+  { seating: now, number: now.seats.length, label: "MEPs",
+    caption: `Seats as on ${niceDate(now.vote.date)}, the newest vote in our data.`,
+    paint: (s) => ({ fill: s.c === biggest ? GOLD : smallest.includes(s.c) ? "#003399" : NEUTRAL }) },
+  { seating: now, number: realGroups.size, label: "political groups",
+    caption: `From left to right: ${[...GROUP_ORDER].filter((g) => realGroups.has(g)).map(groupName).join(", ")}. ${count(now.seats, (s) => s.g === "NI")} MEPs sit in no group.`,
+    paint: (s) => ({ fill: GROUP_COLOUR[s.g], ring: s.c === biggest }) },
+  { seating: now, number: 3, label: "identities for every MEP",
+    caption: "The bright seat is the MEP on the card. Click another seat to change.",
+    paint: (s) => ({ fill: GROUP_COLOUR[s.g], opacity: s === chosenMep ? 1 : 0.3, ring: s === chosenMep, big: s === chosenMep }) },
+  { seating: pact, number: () => (myVote ? `${pact.vote.for} to ${pact.vote.against}` : "?"),
+    label: () => (myVote ? `for to against: ${pactPassed ? "adopted" : "rejected"}` : "vote first, then see the room"),
+    caption: `The Parliament of ${niceDate(pact.vote.date)}: ${pact.seats.length} MEPs, before the 2024 election.`,
+    paint: (s) => ({ fill: myVote ? CHOICE[s.p].colour : NEUTRAL }) },
+  { view: "view-patterns", caption: "Two invented examples, to show the idea. This picture is an illustration, not data." },
+  { seating: pact, number: pactBreaks, label: "MEPs broke from their group",
+    caption: "Bright seats: MEPs who did not vote like most of their group. Faded seats: everyone else.",
+    paint: (s) => ({ fill: CHOICE[s.p].colour, opacity: s.b ? 1 : 0.2, ring: s.b }) },
+  { seating: pact, number: `${count(polishEpp, (s) => s.p === "A")} of ${polishEpp.length}`, label: "Polish EPP MEPs voted against",
+    caption: `Bright seats: the ${count(pact.seats, (s) => s.c === "POL")} MEPs of Poland, coloured by how they voted.`,
+    paint: (s) => ({ fill: CHOICE[s.p].colour, opacity: s.c === "POL" ? 1 : 0.16, ring: s.c === "POL" }) },
+];
+
 function showStep(index) {
+  current = index;
   const step = STEPS[index];
+  const value = (x) => (typeof x === "function" ? x() : x);        // some texts depend on the visitor's vote
+  const view = step.view || "hemicycle";
+  document.querySelectorAll(".stage .view").forEach((node) => node.classList.toggle("on", node.id === view));
+  $("stage-caption").textContent = value(step.caption);
+  if (step.view) return;
+
   if (step.seating !== seating) drawSeats(step.seating);
   circles.forEach((circle, i) => {
     const look = step.paint(seated[i]);
     circle.setAttribute("fill", look.fill);
     circle.setAttribute("opacity", look.opacity ?? 1);
-    circle.setAttribute("stroke", look.ring ? INK : "none");
+    circle.setAttribute("r", look.big ? 10 : 5.6);
+    circle.setAttribute("stroke", look.ring ? NAVY : "none");
     circle.setAttribute("stroke-width", look.ring ? 1.6 : 0);
   });
-  $("big-number").textContent = step.number;
-  $("big-number").style.fontSize = String(step.number).length > 4 ? "36px" : "58px";   // long texts must fit between the seats
-  $("big-label").textContent = step.label;
-  $("stage-caption").textContent = step.caption;
+  $("big-number").textContent = value(step.number);
+  $("big-number").style.fontSize = String(value(step.number)).length > 4 ? "36px" : "58px";   // long texts must fit between the seats
+  $("big-label").textContent = value(step.label);
 }
+
+/* ---- 1d. The MEP card: three identities ----------------------------------- */
+function showMep(seat) {
+  chosenMep = seat;
+  $("id-name").textContent = seat.n;
+  $("id-country").textContent = countryName(seat.c);
+  $("id-party").textContent = seat.q;
+  $("id-group").textContent = groupName(seat.g);
+  if (current === 4) showStep(4);                                  // move the bright seat
+}
+$("id-random").addEventListener("click", () => showMep(now.seats[Math.floor(Math.random() * now.seats.length)]));
+showMep(chosenMep);
+
+/* ---- 1e. The ballot: the visitor votes, then sees the real result --------- */
+function castVote(choice) {
+  myVote = choice;
+  const ballot = $("ballot");
+  ballot.classList.toggle("voted", choice !== "skip");
+  ballot.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vote === choice)));
+  const like = { F: `You voted for, like ${pact.vote.for} MEPs. `, A: `You voted against, like ${pact.vote.against} MEPs. `, 0: `You abstained, like ${pact.vote.abstain} MEPs. `, skip: "" };
+  $("ballot-result").textContent = like[choice] +
+    `The law ${pactPassed ? "passed" : "was rejected"}: ${pact.vote.for} for, ${pact.vote.against} against. ${pact.vote.abstain} abstained and ${pact.vote.absent} were absent.`;
+  $("legend-vote").hidden = false;
+  $("ballot-note").hidden = false;
+  drawSeats(pact);                                                 // so the seat tooltips now show each vote
+  if (current === 5) showStep(5);
+}
+$("ballot").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => castVote(b.dataset.vote)));
+$("ballot-skip").addEventListener("click", () => castVote("skip"));
 
 // Legends inside the steps
 $("legend-groups").append(...GROUP_ORDER.filter((g) => now.seats.some((s) => s.g === g))
   .map((g) => legendItem(GROUP_COLOUR[g], `${groupName(g)} ${count(now.seats, (s) => s.g === g)}`)));
-$("legend-vote").append(...Object.entries({ F: pact.vote.for, A: pact.vote.against, 0: pact.vote.abstain, "-": pact.vote.absent })
+$("legend-vote").append(...[["F", pact.vote.for], ["A", pact.vote.against], ["0", pact.vote.abstain], ["-", pact.vote.absent]]
   .map(([code, n]) => legendItem(CHOICE[code].colour, `${CHOICE[code].label} ${n}`)));
 
 // The step that crosses the middle of the screen is the one we show
@@ -297,7 +412,7 @@ function drawMap() {
   for (const m of [...meps].sort((a, b) => chosen(a) - chosen(b))) {
     const dot = svg("circle", {
       cx: px(m).toFixed(1), cy: py(m).toFixed(1), r: chosen(m) ? 5 : 3.5,
-      fill: chosen(m) ? colourOf(m) : "#cfcde0", opacity: chosen(m) ? 0.85 : 0.5, stroke: "#fff", "stroke-width": 0.8,
+      fill: chosen(m) ? colourOf(m) : "#d8d2c2", opacity: chosen(m) ? 0.85 : 0.5, stroke: "#fff", "stroke-width": 0.8,
     });
     tip(dot, m.n, [`${groupName(m.g)}, ${countryName(m.c)}`, `Coalition: ${names[m.k]}`]);
     chart.append(dot);
@@ -354,7 +469,7 @@ function drawTimeline() {
   const most = Math.max(...D.timeline.map((h) => h.votes));
   for (const h of D.timeline) {
     const height = (h.votes / most) * 36;
-    chart.append(svg("rect", { x: x(middle(h.half)) - 14, y: 290 - height, width: 28, height, fill: "#e3e1f1", rx: 3 }));
+    chart.append(svg("rect", { x: x(middle(h.half)) - 14, y: 290 - height, width: 28, height, fill: "#e6dfcd", rx: 3 }));
   }
   chart.append(svg("text", { x: x(Date.UTC(2025, 3, 1)), y: 276, "text-anchor": "middle", "font-size": 12, fill: SOFT }, "grey bars: number of votes"));
 
@@ -402,7 +517,7 @@ function drawCountry(code) {
 
   rows.forEach((row, i) => {
     const centre = 150 + i * 215;
-    for (const [who, offset, colour] of [[row.mine, -34, "#c8323c"], [row.rest, 34, "#c9c7dd"]]) {
+    for (const [who, offset, colour] of [[row.mine, -34, "#c8323c"], [row.rest, 34, "#cfc8b6"]]) {
       if (!who) {
         chart.append(svg("text", { x: centre + offset, y: 180, "text-anchor": "middle", "font-size": 12, fill: SOFT }, "no MEPs"));
         continue;
@@ -416,7 +531,7 @@ function drawCountry(code) {
   chart.append(svg("line", { x1: 40, x2: 690, y1: 190, y2: 190, stroke: INK }),
                svg("rect", { x: 40, y: 8, width: 14, height: 14, fill: "#c8323c", rx: 3 }),
                svg("text", { x: 60, y: 20, "font-size": 13 }, `MEPs of ${countryName(code)}`),
-               svg("rect", { x: 250, y: 8, width: 14, height: 14, fill: "#c9c7dd", rx: 3 }),
+               svg("rect", { x: 250, y: 8, width: 14, height: 14, fill: "#cfc8b6", rx: 3 }),
                svg("text", { x: 270, y: 20, "font-size": 13 }, "MEPs of all other countries"));
 
   // One sentence, with a warning when there are few votes
@@ -476,7 +591,7 @@ function drawPredict() {
     const y = 26 + i * 32, share = r.for / r.n;
     chart.append(svg("text", { x: 140, y: y + 16, "text-anchor": "end", "font-size": 14, "font-weight": r.group === author ? 700 : 400 },
                    groupName(r.group) + (r.group === author ? " (author)" : "")),
-                 svg("rect", { x: 150, y, width: 440, height: 22, fill: "#efeef8", rx: 6 }),
+                 svg("rect", { x: 150, y, width: 440, height: 22, fill: "#f1ecdf", rx: 6 }),
                  svg("rect", { x: 150, y, width: Math.max(2, 440 * share), height: 22, fill: GROUP_COLOUR[r.group], rx: 6 }),
                  svg("text", { x: 600, y: y + 16, "font-size": 14 }, `${percent(share)} of ${r.n}`));
   });
